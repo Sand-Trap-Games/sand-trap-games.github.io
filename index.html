@@ -3,409 +3,712 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>GLAMIS — Open-World Sand Driving</title>
-  <meta name="description" content="Open-world sand driving on the real Imperial Sand Dunes in California. Sand cars, dirt bikes, monster trucks, helicopters, sandstorms, and riding with friends. In development by Sand Trap Games.">
-  <meta name="theme-color" content="#140c08">
-  <link rel="canonical" href="https://sand-trap-games.github.io/">
-  <meta property="og:url" content="https://sand-trap-games.github.io/">
-  <meta property="og:title" content="GLAMIS — Open-World Sand Driving">
-  <meta property="og:description" content="Drive the real Imperial Sand Dunes. Built on 3-meter USGS elevation data. In development by Sand Trap Games.">
+  <title>GLAMIS — Open-Dune Driving Across the Real Imperial Sand Dunes</title>
+  <meta name="description" content="Free-roam sand driving across 7.6 miles of real USGS terrain at Glamis, California. Sand cars, dirt bikes, monster trucks, helicopters, sandstorms, and online rides with friends. In development by Sand Trap Games.">
+  <meta name="theme-color" content="#e9c88c">
+
+  <!-- Open Graph & social card for https://sand-trap-games.github.io/ -->
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://sand-trap-games.github.io/img/og-image.jpg">
+  <meta property="og:url" content="https://sand-trap-games.github.io/">
+  <meta property="og:site_name" content="GLAMIS">
+  <meta property="og:title" content="GLAMIS — Open-Dune Driving on Real Glamis Terrain">
+  <meta property="og:description" content="Free-roam driving across 7.6 miles of real USGS Imperial Sand Dunes terrain. In development by Sand Trap Games.">
+  <meta property="og:image" content="https://sand-trap-games.github.io/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Stormfang X4 sand car soaring over golden dunes under the GLAMIS wordmark">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="GLAMIS — Open-World Sand Driving">
-  <meta name="twitter:description" content="Open-world sand driving on the real Imperial Sand Dunes in California.">
-  <meta name="twitter:image" content="https://sand-trap-games.github.io/img/og-image.jpg">
-  <link rel="icon" href="./img/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="./img/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
-  <link rel="preload" href="./img/poster-hero.jpg" as="image">
-  <link rel="stylesheet" href="./style.css">
-  <script>document.documentElement.classList.remove('no-js');</script>
+  <meta name="twitter:title" content="GLAMIS — Open-Dune Driving">
+  <meta name="twitter:description" content="Free-roam driving across 7.6 miles of real USGS Imperial Sand Dunes terrain. In development by Sand Trap Games.">
+  <meta name="twitter:image" content="https://sand-trap-games.github.io/og.jpg">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <link rel="preload" as="font" href="fonts/glamis.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="fonts/barlow-bold.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="media/p-hero.webp" media="(max-aspect-ratio: 4/5)">
+  <link rel="preload" as="image" href="media/l-hero.webp" media="(min-aspect-ratio: 4/5)">
+
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.replace('no-js','js');</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Signature Glamis whip-flag mast: tracks your day-into-night scroll -->
-  <aside class="mast" aria-hidden="true">
-    <div class="mast-pole"><span class="mast-fill"></span></div>
-    <span class="mast-flag"></span>
-    <span class="mast-clock" id="mast-clock">GOLDEN</span>
-  </aside>
+  <!-- Live full-bleed real USGS 3DEP WebGL2 terrain canvas (graceful 2D/CSS fallback when unavailable) -->
+  <canvas id="dunes" aria-hidden="true"></canvas>
 
-  <!-- 1. HERO: FIRST-SECOND HOLD -->
-  <header class="hero" data-sky="golden">
-    <video class="hero-media" autoplay muted loop playsinline preload="auto" poster="./img/poster-hero.jpg" aria-hidden="true">
-      <source src="./media/hero.mp4" type="video/mp4">
-    </video>
-    <div class="hero-veil" aria-hidden="true"></div>
-
-    <div class="hero-inner wrap">
-      <div class="brand">
-        <h1 class="sr-only">GLAMIS</h1>
-        <svg class="wordmark" viewBox="0 0 394 126" role="img" aria-label="GLAMIS">
-          <defs>
-            <g id="fword" transform="translate(19) skewX(-10)">
-              <path d="M14 0H60V22H22V78H38V44H60V86L46 100H14L0 86V14Z"/>
-              <path d="M69 0H91V78H119V100H83L69 86Z"/>
-              <path fill-rule="evenodd" d="M124 100V14L138 0H172L186 14V100H164V70H146V100ZM146 22V50H164V22Z"/>
-              <path d="M195 100V14L209 0H223L233 18L243 0H257L271 14V100H250V34L233 62L216 34V100Z"/>
-              <path d="M280 8L288 0H302V100H280Z"/>
-              <path d="M325 0H369V22H333V39H355L369 53V86L355 100H311V78H347V61H325L311 47V14Z"/>
-            </g>
-          </defs>
-          <use class="under" href="#fword" x="5" y="5"/>
-          <use href="#fword"/>
-          <g transform="translate(19) skewX(-10)">
-            <path class="s1" d="M1 110H369V115H1Z"/>
-            <path class="s2" d="M2 115H369V120H2Z"/>
-            <path class="s3" d="M3 120H369V125H3Z"/>
-          </g>
-        </svg>
-      </div>
-
-      <div class="hero-copy">
-        <p class="hero-lead">Open-world sand driving on the real Imperial Sand Dunes.</p>
-        <div class="hero-actions">
-          <a class="btn-trailer" href="./media/trailer.mp4" data-open-trailer>
-            <span class="btn-play" aria-hidden="true"></span>
-            <span>Watch the trailer</span>
-            <span class="btn-dur">0:49</span>
-          </a>
-        </div>
-      </div>
-
-      <p class="hero-note">All footage captured in-game · In development</p>
+  <!-- Minimal floating header bar (appears cleanly after hero) -->
+  <header class="topbar" id="topbar" aria-label="Quick navigation">
+    <a class="top-brand" href="#hero" aria-label="Back to top — GLAMIS">
+      <svg viewBox="0 0 394 126" aria-hidden="true">
+        <use fill="#f2431b" href="#glamis-word" x="5" y="5"/>
+        <use fill="#f8ecd6" href="#glamis-word"/>
+        <g transform="translate(19) skewX(-10)">
+          <path fill="#ffd23c" d="M1 110H369V115H1Z"/>
+          <path fill="#ff8a2a" d="M2 115H369V120H2Z"/>
+          <path fill="#f2431b" d="M3 120H369V125H3Z"/>
+        </g>
+      </svg>
+    </a>
+    <div class="top-actions">
+      <a class="pill-btn pill-fire" href="media/trailer.mp4" data-trailer>
+        <span class="tri" aria-hidden="true"></span>Trailer <b>0:49</b>
+      </a>
+      <a class="pill-btn pill-ghost" href="https://discord.gg/g6YBACeM5U" target="_blank" rel="noopener">Discord</a>
     </div>
   </header>
 
+  <!-- Live right-edge whip-flag sun clock & USGS elevation altimeter -->
+  <aside class="whip-rail" id="whip-rail" aria-hidden="true">
+    <div class="whip-meta">
+      <span class="whip-time" id="whip-time">12:00</span>
+      <span class="whip-alt" id="whip-alt">233 FT</span>
+    </div>
+    <div class="whip-mast">
+      <div class="whip-pole"></div>
+      <div class="whip-flag" id="whip-flag"></div>
+    </div>
+  </aside>
+
   <main id="main">
-    <!-- 2. THE MACHINES: INTERACTIVE GARAGE STAGE -->
-    <section class="band band-garage" id="garage" data-sky="day" aria-labelledby="h-garage">
-      <div class="wrap">
-        <div class="sec-head">
-          <span class="kicker">01 · The Garage</span>
-          <h2 id="h-garage">Pick your machine.</h2>
-          <p class="sec-sub">Long-travel sand cars, trucks, a 450 dirt bike, solid-axle monster trucks, and flyable helicopters—every part tuned on real sand physics.</p>
+    <!-- ================================================================
+         1. FIRST SECOND — FULL-BLEED SOARING HERO
+         ================================================================ -->
+    <section class="hero" id="hero" data-phase="0">
+      <div class="stage-media hero-media">
+        <picture>
+          <source media="(max-aspect-ratio: 4/5)" srcset="media/p-hero.webp">
+          <img src="media/l-hero.webp" alt="Stormfang X4 sand car soaring high over sunlit golden dunes at Glamis" width="1280" height="720" fetchpriority="high" decoding="async">
+        </picture>
+        <video class="loop-vid" muted loop playsinline preload="metadata" data-clip="hero" data-eager="1" aria-hidden="true"></video>
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <div class="hero-top">
+          <h1 class="wordmark" aria-label="GLAMIS">
+            <svg viewBox="0 0 394 126" role="img" aria-label="GLAMIS">
+              <defs>
+                <g id="glamis-word" transform="translate(19) skewX(-10)">
+                  <path d="M14 0H60V22H22V78H38V44H60V86L46 100H14L0 86V14Z"/>
+                  <path d="M69 0H91V78H119V100H83L69 86Z"/>
+                  <path fill-rule="evenodd" d="M124 100V14L138 0H172L186 14V100H164V70H146V100ZM146 22V50H164V22Z"/>
+                  <path d="M195 100V14L209 0H223L233 18L243 0H257L271 14V100H250V34L233 62L216 34V100Z"/>
+                  <path d="M280 8L288 0H302V100H280Z"/>
+                  <path d="M325 0H369V22H333V39H355L369 53V86L355 100H311V78H347V61H325L311 47V14Z"/>
+                </g>
+              </defs>
+              <use fill="#f2431b" href="#glamis-word" x="5" y="5"/>
+              <use fill="#f8ecd6" href="#glamis-word"/>
+              <g transform="translate(19) skewX(-10)">
+                <path fill="#ffd23c" d="M1 110H369V115H1Z"/>
+                <path fill="#ff8a2a" d="M2 115H369V120H2Z"/>
+                <path fill="#f2431b" d="M3 120H369V125H3Z"/>
+              </g>
+            </svg>
+          </h1>
+          <p class="hero-kicker">In development · Sand Trap Games</p>
         </div>
 
-        <div class="garage" data-garage>
-          <div class="garage-tabs-wrap" data-tabs-wrap>
-            <div class="garage-tabs" role="tablist" aria-label="Vehicles in Glamis">
-              <button type="button" role="tab" id="tab-x4" aria-selected="true" aria-controls="panel-x4" data-veh="x4">Stormfang X4</button>
-              <button type="button" role="tab" id="tab-ironfang" aria-selected="false" aria-controls="panel-ironfang" data-veh="ironfang">Ironfang ST</button>
-              <button type="button" role="tab" id="tab-bike" aria-selected="false" aria-controls="panel-bike" data-veh="bike">Ripfang 450</button>
-              <button type="button" role="tab" id="tab-monster" aria-selected="false" aria-controls="panel-monster" data-veh="monster">Monster Truck</button>
-              <button type="button" role="tab" id="tab-utv" aria-selected="false" aria-controls="panel-utv" data-veh="utv">Slipface UTV</button>
-              <button type="button" role="tab" id="tab-service" aria-selected="false" aria-controls="panel-service" data-veh="service">Police &amp; Helicopters</button>
-            </div>
-            <button type="button" class="tabs-arrow tabs-prev" data-tabs-dir="-1" aria-label="Scroll vehicles left" hidden>&#8249;</button>
-            <button type="button" class="tabs-arrow tabs-next" data-tabs-dir="1" aria-label="More vehicles" hidden>&#8250;</button>
+        <div class="hero-bottom">
+          <p class="hero-line">Free-roam sand driving across the real Imperial Sand Dunes.</p>
+          <div class="cta-row">
+            <a class="cta cta-fire" href="media/trailer.mp4" data-trailer>
+              <span class="tri" aria-hidden="true"></span>
+              <span>Watch the trailer</span>
+              <small>0:49</small>
+            </a>
+            <a class="cta cta-bone" href="https://discord.gg/g6YBACeM5U" target="_blank" rel="noopener">
+              <span>Join Discord</span>
+            </a>
           </div>
-
-          <div class="garage-stage">
-            <article class="veh-panel is-active" id="panel-x4" role="tabpanel" aria-labelledby="tab-x4">
-              <div class="frame-16x9">
-                <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-x4.jpg" data-src="./media/loop-x4.mp4"></video>
-              </div>
-              <div class="veh-meta">
-                <h3>Stormfang X4</h3>
-                <p>Long-travel twin-turbo V8 sand car. Paddle tires bite deep, and the suspension hangs open over fifty-foot dune gaps.</p>
-              </div>
-            </article>
-
-            <article class="veh-panel" id="panel-ironfang" role="tabpanel" aria-labelledby="tab-ironfang">
-              <div class="frame-16x9">
-                <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-ironfang.jpg" data-src="./media/loop-ironfang.mp4"></video>
-              </div>
-              <div class="veh-meta">
-                <h3>Ironfang ST</h3>
-                <p>Naturally aspirated V8 sand truck. Heavy torque, wide stance, and a towering sand tail across the bowls.</p>
-              </div>
-            </article>
-
-            <article class="veh-panel" id="panel-bike" role="tabpanel" aria-labelledby="tab-bike">
-              <div class="frame-16x9">
-                <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-bike.jpg" data-src="./media/loop-bike.mp4"></video>
-              </div>
-              <div class="veh-meta">
-                <h3>Ripfang 450</h3>
-                <p>Motocross 450 with a paddle tire. Lean into bowls, crouch at the lip, and throw the bike flat across the sky.</p>
-              </div>
-            </article>
-
-            <article class="veh-panel" id="panel-monster" role="tabpanel" aria-labelledby="tab-monster">
-              <div class="frame-16x9">
-                <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-monster.jpg" data-src="./media/loop-monster.mp4"></video>
-              </div>
-              <div class="veh-meta">
-                <h3>Bone Dry Monster Truck</h3>
-                <p>Solid axles with their own weight, massive treads, and open headers barking nose-up off China Wall.</p>
-              </div>
-            </article>
-
-            <article class="veh-panel" id="panel-utv" role="tabpanel" aria-labelledby="tab-utv">
-              <div class="frame-16x9">
-                <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-utv.jpg" data-src="./media/loop-utv.mp4"></video>
-              </div>
-              <div class="veh-meta">
-                <h3>Slipface UTV &amp; Dune Rails</h3>
-                <p>Light, nimble machines built to carve razor ridges, weave between camps, and slide along Mirasol Lake.</p>
-              </div>
-            </article>
-
-            <article class="veh-panel" id="panel-service" role="tabpanel" aria-labelledby="tab-service">
-              <div class="frame-16x9">
-                <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-service.jpg" data-src="./media/loop-service.mp4"></video>
-              </div>
-              <div class="veh-meta">
-                <h3>Police, Medics &amp; Helicopters</h3>
-                <p>Working emergency lightbars and sirens on patrol, sheriff, fire, and medic rigs—plus three flyable helicopters you pilot yourself.</p>
-              </div>
-            </article>
-          </div>
+          <p class="scroll-cue" aria-hidden="true">
+            <span class="cue-flag"></span>
+            <span>Scroll through a day on the dunes</span>
+          </p>
         </div>
       </div>
+
+      <!-- Sunlit dune crest rising across the foot of the hero -->
+      <svg class="hero-crest" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 98 C240 84 480 28 760 44 C1040 60 1240 94 1440 72 L1440 120 L0 120 Z" fill="var(--noon-sand)"/>
+        <path d="M0 98 C240 84 480 28 760 44 C1040 60 1240 94 1440 72" fill="none" stroke="rgba(255,250,238,0.65)" stroke-width="2.5"/>
+      </svg>
     </section>
 
-    <!-- 3. REAL DRIVING & SAND DRAGS: ASYMMETRIC EDITORIAL SPLIT -->
-    <section class="band band-drive" id="drive" data-sky="afternoon" aria-labelledby="h-drive">
-      <div class="wrap">
-        <div class="split-asymm">
-          <div class="split-lead">
-            <span class="kicker">02 · Behind the Wheel</span>
-            <h2 id="h-drive">No rails. Just sand.</h2>
-            <p>Tires sink, dig, and carve ruts in dry sand. Drive automatic or shift manual gears. Get out on foot, hook a winch to pull a friend free, or mend a bent tie rod out in the bowls.</p>
-            <div class="frame-16x9 shadow-lift">
-              <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-hud.jpg" data-src="./media/loop-hud.mp4"></video>
-            </div>
-            <p class="caption"><span class="hand">Live gameplay</span> — normal chase view with gauges and terrain map.</p>
-          </div>
+    <!-- ================================================================
+         2. NOON SUN — AS THE PLAYER SEES IT (LIVE HUD CHASE VIEW)
+         ================================================================ -->
+    <section class="chapter chapter-noon" id="drive" data-phase="0.16">
+      <div class="sand-span tone-day">
+        <div class="span-inner">
+          <p class="note-hand">Noon · Dry sand under every tire</p>
+          <h2 class="big-type">No rails.<br>Deep sand.</h2>
+          <p class="lead-copy">Tires sink, dig ruts, and throw roost. Drive automatic or manual. Step out on foot with a shovel, traction boards, and a winch.</p>
+        </div>
+      </div>
 
-          <div class="split-side">
-            <div class="frame-16x9 shadow-lift">
-              <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-drags.jpg" data-src="./media/loop-drags.mp4"></video>
+      <div class="film-stage ridge-both" id="hud-stage">
+        <div class="stage-media" id="hud-media">
+          <picture class="hud-pic active" data-hud="car">
+            <source media="(max-aspect-ratio: 4/5)" srcset="media/p-drive-car.webp">
+            <img src="media/l-drive-car.webp" alt="Live player chase view of Stormfang X4 with speedometer and terrain minimap" loading="lazy" decoding="async">
+          </picture>
+          <picture class="hud-pic" data-hud="bike">
+            <source media="(max-aspect-ratio: 4/5)" srcset="media/p-drive-bike.webp">
+            <img src="media/l-drive-bike.webp" alt="Live player chase view of Ripfang 450 dirt bike climbing bright noon dunes" loading="lazy" decoding="async">
+          </picture>
+          <video class="loop-vid hud-vid active" muted loop playsinline preload="none" data-clip="drive-car" data-hud="car" aria-hidden="true"></video>
+          <video class="loop-vid hud-vid" muted loop playsinline preload="none" data-clip="drive-bike" data-hud="bike" aria-hidden="true"></video>
+        </div>
+
+        <div class="stage-overlay overlay-top">
+          <div class="overlay-row">
+            <div>
+              <p class="note-hand light">Live player view</p>
+              <p class="stage-caption" id="hud-caption">Stormfang X4 chase view over noon dunes.</p>
             </div>
-            <div class="side-text">
-              <span class="kicker">The Sand Drags</span>
-              <h3>Line up. Watch the arm. Go.</h3>
-              <p>Pull onto the flat quarter-mile beside the crowd and someone rolls up next to you. Hold the front wheels off the sand and chase your best time and speed.</p>
+            <div class="seg-switch" role="group" aria-label="Switch player view">
+              <button type="button" class="seg-btn on" data-hud-pick="car" aria-pressed="true">Sand Car</button>
+              <button type="button" class="seg-btn" data-hud-pick="bike" aria-pressed="false">Dirt Bike</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. THE REAL MAP: USGS ELEVATION SURVEY -->
-    <section class="band band-map" id="map" data-sky="map" aria-labelledby="h-map">
-      <div class="wrap">
-        <div class="sec-head">
-          <span class="kicker">03 · Real California Terrain</span>
-          <h2 id="h-map">7.6 miles across.</h2>
-          <p class="sec-sub">Every bowl, razor crest, and valley is built from real 3-meter USGS elevation survey data of the Imperial Sand Dunes. Tap a landmark to see it in-game.</p>
-        </div>
-
-        <div class="map-layout">
-          <div class="map-board" data-map>
-            <img src="./img/map-glamis.jpg" width="1440" height="1440" loading="lazy" alt="Topographic relief map of Glamis showing Highway 78, Olds Hill, Competition Hill, Brawley Slide, Gecko Road camps, and China Wall">
-            <!-- Exact proportional positions matching cropped 1440x1440 map-glamis.jpg -->
-            <button type="button" class="pin is-active" style="--px:39%;--py:36.7%" data-pin="olds" aria-pressed="true">
-              <span class="pin-dot"></span><span class="pin-label">Olds Hill</span>
-            </button>
-            <button type="button" class="pin pin-left" style="--px:87.5%;--py:85.4%" data-pin="china" aria-pressed="false">
-              <span class="pin-dot"></span><span class="pin-label">China Wall</span>
-            </button>
-            <button type="button" class="pin" style="--px:63%;--py:39.7%" data-pin="drags" aria-pressed="false">
-              <span class="pin-dot"></span><span class="pin-label">Sand Drags</span>
-            </button>
-            <button type="button" class="pin" style="--px:12.6%;--py:64.9%" data-pin="camps" aria-pressed="false">
-              <span class="pin-dot"></span><span class="pin-label">Gecko Camps</span>
-            </button>
-            <button type="button" class="pin" style="--px:18%;--py:87.9%" data-pin="lake" aria-pressed="false">
-              <span class="pin-dot"></span><span class="pin-label">Mirasol Lake</span>
-            </button>
-          </div>
-
-          <div class="map-detail" aria-live="polite">
-            <div class="map-card is-active" data-pin-panel="olds">
-              <img src="./img/poster-olds.jpg" width="1280" height="720" loading="lazy" alt="Sand cars and a UTV climbing the steep tracked face of Olds Hill at golden hour">
-              <div class="map-card-body">
-                <span class="hand">Hill 2 · Heart of Glamis</span>
-                <h3>Olds Hill</h3>
-                <p>The steep bowl everyone climbs at dusk and gathers under at night, scored with tracks from side to side.</p>
-              </div>
-            </div>
-
-            <div class="map-card" data-pin-panel="china">
-              <img src="./img/poster-pack.jpg" width="1280" height="720" loading="lazy" alt="Six vehicles launching together off the China Wall ridge">
-              <div class="map-card-body">
-                <span class="hand">Hill 5 · Straight edge</span>
-                <h3>China Wall</h3>
-                <p>A long, massive wall of sand with a razor lip built for launching side by side into open sky.</p>
-              </div>
-            </div>
-
-            <div class="map-card" data-pin-panel="drags">
-              <img src="./img/poster-drags.jpg" width="1280" height="720" loading="lazy" alt="Two sand cars pulling wheelies down the Sand Drags in front of a crowd">
-              <div class="map-card-body">
-                <span class="hand">Quarter mile · Flat sand</span>
-                <h3>The Sand Drags</h3>
-                <p>A straight strip east of Olds lined with flags, parked rigs, and watchers waiting on the launch arm.</p>
-              </div>
-            </div>
-
-            <div class="map-card" data-pin-panel="camps">
-              <img src="./img/poster-camps.jpg" width="1280" height="720" loading="lazy" alt="Stormfang X4 soaring over desert dunes above the Gecko Road camps">
-              <div class="map-card-body">
-                <span class="hand">West edge · Holiday crowd</span>
-                <h3>Gecko Road Camps</h3>
-                <p>Motorhomes, toy haulers, campfires, and rows of whip flags stretching along the west flank of the dunes.</p>
-              </div>
-            </div>
-
-            <div class="map-card" data-pin-panel="lake">
-              <img src="./img/poster-utv.jpg" width="1280" height="720" loading="lazy" alt="Yellow Slipface UTV speeding along the golden shore of Mirasol Lake">
-              <div class="map-card-body">
-                <span class="hand">Past the canal bridge</span>
-                <h3>Mirasol Lake</h3>
-                <p>Blue water under red mountains, a boat ramp, and a small lakeside town with an open garage to pull into.</p>
-              </div>
-            </div>
-
-            <p class="map-footnote">Plus Comp Hill, Brawley Slide, the store and Vendor Row, Boardmanville, the Coachella Canal, and eleven unmarked secret spots to find and name.</p>
-          </div>
+    <!-- ================================================================
+         3. AFTERNOON — FULL-BLEED SWIPEABLE MACHINES
+         ================================================================ -->
+    <section class="chapter chapter-machines" id="machines" data-phase="0.32">
+      <div class="sand-span tone-day compact">
+        <div class="span-inner">
+          <p class="note-hand">Afternoon · Built on sand physics</p>
+          <h2 class="big-type">Pick what<br>you bring.</h2>
+          <p class="lead-copy">Sand cars, V8 trucks, a 450 dirt bike, a monster truck, service rigs, and three helicopters. Parts are earned by driving, never bought.</p>
         </div>
       </div>
-    </section>
 
-    <!-- 5. SANDSTORM: FULL-BLEED OCHRE BAND -->
-    <section class="band band-storm" id="storm" data-sky="storm" aria-labelledby="h-storm">
-      <div class="cinema-bleed">
-        <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-storm.jpg" data-src="./media/loop-storm.mp4"></video>
-        <div class="cinema-grad" aria-hidden="true"></div>
-        <div class="cinema-copy wrap">
-          <div class="cinema-copy-inner">
-            <span class="kicker">04 · Weather</span>
-            <h2 id="h-storm">When the wall rolls in.</h2>
-            <p>Sandstorms blow in from the west without warning. Sand runs off every crest, helicopters stay grounded, and for a few minutes you only see as far as your headlights cut through the dust.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. AFTER DARK: MOONLIT NIGHT, POLICE & HELICOPTER -->
-    <section class="band band-night" id="night" data-sky="night" aria-labelledby="h-night">
-      <div class="wrap">
-        <div class="sec-head">
-          <span class="kicker">05 · After Dark</span>
-          <h2 id="h-night">The dunes don't sleep.</h2>
-          <p class="sec-sub">Sun, moon, and stars follow the real sky over Glamis. Flip on the lightbars and glowing twin LED whips when dusk drops.</p>
-        </div>
-
-        <figure class="night-hero">
-          <div class="frame-16x9 shadow-lift">
-            <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-night.jpg" data-src="./media/loop-night.mp4"></video>
-          </div>
-          <figcaption>Twin LED whips, roof bars, and real headlight pools carving moonlit ripples under the stars.</figcaption>
-        </figure>
-
-        <div class="night-duo">
-          <article class="night-beat">
-            <div class="frame-16x9 shadow-lift">
-              <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-police.jpg" data-src="./media/loop-police.mp4"></video>
+      <div class="machine-deck ridge-both" id="machine-deck" tabindex="0" aria-label="Vehicles in Glamis — swipe or pick a machine">
+        <div class="machine-slides" id="machine-slides">
+          <article class="machine-slide active" data-machine="0" data-clip="veh-stormfang">
+            <div class="stage-media">
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="media/p-veh-stormfang.webp">
+                <img src="media/l-veh-stormfang.webp" alt="Stormfang X4 four-seat sand car airborne over sunlit dunes" loading="lazy" decoding="async">
+              </picture>
+              <video class="loop-vid" muted loop playsinline preload="none" data-clip="veh-stormfang" aria-hidden="true"></video>
             </div>
-            <h3>Patrol on the sand</h3>
-            <p>Sheriff sand cars, patrol pickups, fire trucks, and medic rails with working multi-stage emergency lights and sirens.</p>
+            <div class="machine-info">
+              <h3>Stormfang X4</h3>
+              <p>Four-seat, wide-body, twin-turbo V8 sand car.</p>
+            </div>
           </article>
 
-          <article class="night-beat night-beat-offset">
-            <div class="frame-16x9 shadow-lift">
-              <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-heli.jpg" data-src="./media/loop-heli.mp4"></video>
+          <article class="machine-slide" data-machine="1" data-clip="veh-ironfang">
+            <div class="stage-media">
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="media/p-veh-ironfang.webp">
+                <img src="media/l-veh-ironfang.webp" alt="Ironfang ST orange V8 sand truck throwing a massive roost across dunes" loading="lazy" decoding="async">
+              </picture>
+              <video class="loop-vid" muted loop playsinline preload="none" data-clip="veh-ironfang" aria-hidden="true"></video>
             </div>
-            <h3>Eyes overhead</h3>
-            <p>A patrol helicopter sweeps the dunes with a real volumetric searchlight at night—or hop into the cockpit and fly three helicopters yourself.</p>
+            <div class="machine-info">
+              <h3>Ironfang ST</h3>
+              <p>Two-seat V8 sand truck: a pickup body on long travel.</p>
+            </div>
           </article>
+
+          <article class="machine-slide" data-machine="2" data-clip="veh-ripfang">
+            <div class="stage-media">
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="media/p-veh-ripfang.webp">
+                <img src="media/l-veh-ripfang.webp" alt="Ripfang 450 dirt bike rider laying a flat whip high in the air" loading="lazy" decoding="async">
+              </picture>
+              <video class="loop-vid" muted loop playsinline preload="none" data-clip="veh-ripfang" aria-hidden="true"></video>
+            </div>
+            <div class="machine-info">
+              <h3>Ripfang 450</h3>
+              <p>Single-cylinder 450 motocross bike on sand tires. Lean, clutch, and whip in the air.</p>
+            </div>
+          </article>
+
+          <article class="machine-slide" data-machine="3" data-clip="veh-monster">
+            <div class="stage-media">
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="media/p-veh-monster.webp">
+                <img src="media/l-veh-monster.webp" alt="Bone Dry monster truck leaping nose-up over a dune crest" loading="lazy" decoding="async">
+              </picture>
+              <video class="loop-vid" muted loop playsinline preload="none" data-clip="veh-monster" aria-hidden="true"></video>
+            </div>
+            <div class="machine-info">
+              <h3>Bone Dry</h3>
+              <p>Monster truck on 66-inch tires, solid axles, 1,500 horsepower on methanol.</p>
+            </div>
+          </article>
+
+          <article class="machine-slide" data-machine="4" data-clip="veh-utv">
+            <div class="stage-media">
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="media/p-veh-utv.webp">
+                <img src="media/l-veh-utv.webp" alt="Slipface R2 sport side-by-side drifting along Mirasol Lake at golden hour" loading="lazy" decoding="async">
+              </picture>
+              <video class="loop-vid" muted loop playsinline preload="none" data-clip="veh-utv" aria-hidden="true"></video>
+            </div>
+            <div class="machine-info">
+              <h3>Slipface R2</h3>
+              <p>Two-seat, four-wheel-drive sport side-by-side. Shown here along Mirasol Lake.</p>
+            </div>
+          </article>
+
+          <article class="machine-slide" data-machine="5" data-clip="veh-heli">
+            <div class="stage-media">
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="media/p-veh-heli.webp">
+                <img src="media/l-veh-heli.webp" alt="Dune Hawk helicopter banking low over racing sand cars in golden light" loading="lazy" decoding="async">
+              </picture>
+              <video class="loop-vid" muted loop playsinline preload="none" data-clip="veh-heli" aria-hidden="true"></video>
+            </div>
+            <div class="machine-info">
+              <h3>Dune Hawk &amp; Air</h3>
+              <p>Three flyable helicopters, plus sheriff rigs, fire trucks, and dune medics.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Tactile whip-flag selector rail + swipe controls -->
+        <div class="machine-chrome">
+          <div class="machine-live-info" aria-live="polite">
+            <h3 id="machine-title">Stormfang X4</h3>
+            <p id="machine-blurb">Four-seat, wide-body, twin-turbo V8 sand car.</p>
+          </div>
+          <div class="machine-arrows">
+            <button type="button" class="nav-arrow" id="veh-prev" aria-label="Previous machine">&#8592;</button>
+            <span class="swipe-hint note-hand light">Swipe or tap</span>
+            <button type="button" class="nav-arrow" id="veh-next" aria-label="Next machine">&#8594;</button>
+          </div>
+          <div class="machine-tabs" role="tablist" aria-label="Select vehicle">
+            <button type="button" class="m-tab on" role="tab" aria-selected="true" data-pick="0">Stormfang X4</button>
+            <button type="button" class="m-tab" role="tab" aria-selected="false" data-pick="1">Ironfang ST</button>
+            <button type="button" class="m-tab" role="tab" aria-selected="false" data-pick="2">Ripfang 450</button>
+            <button type="button" class="m-tab" role="tab" aria-selected="false" data-pick="3">Bone Dry</button>
+            <button type="button" class="m-tab" role="tab" aria-selected="false" data-pick="4">Slipface R2</button>
+            <button type="button" class="m-tab" role="tab" aria-selected="false" data-pick="5">Helicopters</button>
+          </div>
+          <p class="garage-foot">Also in the garage: Sunfang TT, Sunset V8, Dune Rail 1600, Big Sand Unlimited, and a lost buggy buried in the sand to dig up and rebuild.</p>
         </div>
       </div>
     </section>
 
-    <!-- 7. RIDE WITH FRIENDS: SUNSET PACK FINALE -->
-    <section class="band band-friends" id="friends" data-sky="sunset" aria-labelledby="h-friends">
-      <div class="wrap">
-        <div class="friends-grid">
-          <div class="friends-copy">
-            <span class="kicker">06 · Together</span>
-            <h2 id="h-friends">Better with a crew.</h2>
-            <p>Free-roam online with friends in the same weather and time of day. Run guided night rides with glowing whip markers, play hide and seek by following tire tracks in the dark, talk over in-game car radio, and hook two winches together to pull a buried rig out of a bowl.</p>
-            <div class="friends-cta">
-              <a class="btn-trailer" href="./media/trailer.mp4" data-open-trailer>
-                <span class="btn-play" aria-hidden="true"></span>
-                <span>Watch the full trailer</span>
-                <span class="btn-dur">0:49</span>
+    <!-- ================================================================
+         3B. COCKPITS — SIT IN EVERY VEHICLE & HELICOPTER (19 SEATS)
+         ================================================================ -->
+    <section class="chapter chapter-cockpits" id="cockpits" data-phase="0.41">
+      <div class="sand-span tone-day compact">
+        <div class="span-inner">
+          <p class="note-hand">Driver's eyes</p>
+          <h2 class="big-type">Sit in<br>every seat.</h2>
+          <p class="lead-copy">Working gauges, wheel, bars, or cyclic in every vehicle and helicopter. Tap or swipe through all nineteen seats.</p>
+        </div>
+      </div>
+
+      <div class="cockpit-deck ridge-both" id="cockpit-deck" tabindex="0" aria-label="Cockpits in Glamis — tap or swipe to switch seat">
+        <div class="cockpit-stage">
+          <img id="cockpit-img-a" class="cockpit-img active" src="media/cockpits/stormfang.webp" alt="Driver's eye view inside Stormfang X4 over golden dunes" width="1280" height="720" loading="lazy" decoding="async">
+          <img id="cockpit-img-b" class="cockpit-img" src="media/cockpits/stormfang.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" aria-hidden="true">
+          <!-- Tap left or right half of the windshield to step through seats -->
+          <button type="button" class="cockpit-tap cockpit-tap-prev" id="cp-tap-prev" aria-label="Previous cockpit"></button>
+          <button type="button" class="cockpit-tap cockpit-tap-next" id="cp-tap-next" aria-label="Next cockpit"></button>
+        </div>
+
+        <div class="cockpit-top-bar">
+          <span class="cockpit-counter" id="cp-counter">01 / 19</span>
+          <div class="cockpit-groups" role="tablist" aria-label="Filter cockpits by class">
+            <button type="button" class="cp-grp on" role="tab" aria-selected="true" data-cp-group="all">All 19</button>
+            <button type="button" class="cp-grp" role="tab" aria-selected="false" data-cp-group="dunes">Dunes 10</button>
+            <button type="button" class="cp-grp" role="tab" aria-selected="false" data-cp-group="service">Service 6</button>
+            <button type="button" class="cp-grp" role="tab" aria-selected="false" data-cp-group="air">Air 3</button>
+          </div>
+        </div>
+
+        <div class="cockpit-chrome">
+          <div class="cockpit-head-row">
+            <div class="cockpit-live-info" aria-live="polite">
+              <span class="cockpit-cat" id="cp-cat">Sand Car</span>
+              <h3 id="cp-name">Stormfang X4</h3>
+              <p id="cp-blurb">Four-seat, wide-body, twin-turbo V8 sand car.</p>
+            </div>
+            <div class="cockpit-arrows">
+              <button type="button" class="nav-arrow" id="cp-prev" aria-label="Previous cockpit">&#8592;</button>
+              <button type="button" class="nav-arrow" id="cp-next" aria-label="Next cockpit">&#8594;</button>
+            </div>
+          </div>
+          <div class="cockpit-tabs" id="cp-tabs" role="tablist" aria-label="Pick a cockpit"></div>
+        </div>
+      </div>
+
+      <noscript>
+        <div class="noscript-cockpits">
+          <figure><img src="media/cockpits/stormfang.webp" alt="Stormfang X4 cockpit" loading="lazy"><figcaption>Stormfang X4</figcaption></figure>
+          <figure><img src="media/cockpits/sunfang.webp" alt="Sunfang TT cockpit" loading="lazy"><figcaption>Sunfang TT</figcaption></figure>
+          <figure><img src="media/cockpits/sunset-v8.webp" alt="Sunset V8 cockpit" loading="lazy"><figcaption>Sunset V8</figcaption></figure>
+          <figure><img src="media/cockpits/ironfang.webp" alt="Ironfang ST cockpit" loading="lazy"><figcaption>Ironfang ST</figcaption></figure>
+          <figure><img src="media/cockpits/utv.webp" alt="Slipface R2 cockpit" loading="lazy"><figcaption>Slipface R2</figcaption></figure>
+          <figure><img src="media/cockpits/rail.webp" alt="Dune Rail 1600 cockpit" loading="lazy"><figcaption>Dune Rail 1600</figcaption></figure>
+          <figure><img src="media/cockpits/truck.webp" alt="Big Sand Unlimited cockpit" loading="lazy"><figcaption>Big Sand Unlimited</figcaption></figure>
+          <figure><img src="media/cockpits/monster.webp" alt="Bone Dry monster truck cockpit" loading="lazy"><figcaption>Bone Dry</figcaption></figure>
+          <figure><img src="media/cockpits/dirtbike.webp" alt="Ripfang 450 over the bars" loading="lazy"><figcaption>Ripfang 450</figcaption></figure>
+          <figure><img src="media/cockpits/buggy.webp" alt="The Lost Buggy cockpit" loading="lazy"><figcaption>The Lost Buggy</figcaption></figure>
+          <figure><img src="media/cockpits/patrol.webp" alt="Patrol 4x4 cockpit" loading="lazy"><figcaption>Patrol 4x4</figcaption></figure>
+          <figure><img src="media/cockpits/pursuit.webp" alt="Sunfang Pursuit cockpit" loading="lazy"><figcaption>Sunfang Pursuit</figcaption></figure>
+          <figure><img src="media/cockpits/x4pursuit.webp" alt="Stormfang X4 Pursuit cockpit" loading="lazy"><figcaption>Stormfang X4 Pursuit</figcaption></figure>
+          <figure><img src="media/cockpits/deputy.webp" alt="Slipface Patrol cockpit" loading="lazy"><figcaption>Slipface Patrol</figcaption></figure>
+          <figure><img src="media/cockpits/medic.webp" alt="Dune Medic 1600 cockpit" loading="lazy"><figcaption>Dune Medic 1600</figcaption></figure>
+          <figure><img src="media/cockpits/brush.webp" alt="Brush Truck 7 cockpit" loading="lazy"><figcaption>Brush Truck 7</figcaption></figure>
+          <figure><img src="media/cockpits/heli-as350.webp" alt="Dune Hawk helicopter cockpit" loading="lazy"><figcaption>Dune Hawk</figcaption></figure>
+          <figure><img src="media/cockpits/heli-twin.webp" alt="Sand Stork helicopter cockpit" loading="lazy"><figcaption>Sand Stork</figcaption></figure>
+          <figure><img src="media/cockpits/heli-huey.webp" alt="Huey helicopter cockpit" loading="lazy"><figcaption>Huey</figcaption></figure>
+        </div>
+      </noscript>
+    </section>
+
+    <!-- ================================================================
+         4. GOLDEN HOUR — LIVE INTERACTIVE 3D USGS 3DEP TERRAIN (7.6 MI)
+         ================================================================ -->
+    <section class="terrain-stage" id="terrain" data-phase="0.50" aria-label="Interactive real USGS terrain of Glamis">
+      <!-- Fallback baked relief shown automatically if JS or WebGL is disabled -->
+      <img class="terrain-fallback-img" src="data/glamis-relief.webp" alt="Sunlit topographic relief of the 7.6-mile Imperial Sand Dunes built from USGS 3DEP elevation data" loading="lazy" decoding="async">
+
+      <div class="terrain-head" id="terrain-head">
+        <p class="note-hand" id="terrain-hint">Drag the sand to orbit and sweep the sun</p>
+        <h2 class="big-type">7.6 miles<br>across.</h2>
+        <p class="lead-copy">Built from USGS 3-meter elevation data of Glamis: 12.3 km square, plus eleven unmarked secret spots to find and name.</p>
+      </div>
+
+      <!-- Interactive touch/drag surface over the naked live WebGL dunes -->
+      <div class="terrain-arena" id="terrain-arena" aria-label="Drag to tilt terrain and shift sunlight">
+        <div class="pins-layer" id="pins-layer"></div>
+      </div>
+
+      <!-- Compact real USGS landmark readout + real elevation cross-section -->
+      <div class="terrain-hud" id="terrain-hud">
+        <div class="lm-chips" id="lm-chips" role="tablist" aria-label="Glamis landmarks">
+          <button type="button" class="lm-chip on" role="tab" aria-selected="true" data-lm="olds">Olds Hill</button>
+          <button type="button" class="lm-chip" role="tab" aria-selected="false" data-lm="comp">Comp Hill</button>
+          <button type="button" class="lm-chip" role="tab" aria-selected="false" data-lm="brawley">Brawley Slide</button>
+          <button type="button" class="lm-chip" role="tab" aria-selected="false" data-lm="china">China Wall</button>
+          <button type="button" class="lm-chip" role="tab" aria-selected="false" data-lm="drags">Sand Drags</button>
+          <button type="button" class="lm-chip" role="tab" aria-selected="false" data-lm="gecko">Gecko Camps</button>
+          <button type="button" class="lm-chip" role="tab" aria-selected="false" data-lm="osborne">Osborne</button>
+          <button type="button" class="lm-chip" role="tab" aria-selected="false" data-lm="lake">Mirasol Lake</button>
+        </div>
+
+        <div class="lm-readout">
+          <div class="lm-copy">
+            <div class="lm-meta">
+              <span class="lm-tag" id="lm-tag">Hill 2</span>
+              <span class="lm-elev" id="lm-elev">233 FT · 71.1 M</span>
+              <span class="lm-src">USGS 3DEP · 3M</span>
+            </div>
+            <h3 id="lm-name">Olds Hill</h3>
+            <p id="lm-about">The heart of Glamis. Weekend crowds gather at the foot and night climbs run up the face.</p>
+          </div>
+          <div class="lm-thumb-wrap">
+            <img id="lm-thumb" src="media/l-drive-car.webp" alt="In-game view near Olds Hill" loading="lazy" decoding="async">
+          </div>
+        </div>
+
+        <!-- Live real elevation cross-section across Glamis (drawn from glamis.dem) -->
+        <div class="profile-bar" aria-label="Real USGS elevation profile from Osborne Overlook across Olds Hill to China Wall">
+          <span class="prof-label">NW · OSBORNE 500 FT</span>
+          <svg id="profile-svg" viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true">
+            <path id="profile-fill" d="M0 44 L0 10 L600 18 L600 44 Z"/>
+            <path id="profile-line" d="M0 10 L600 18"/>
+            <circle id="profile-dot" cx="215" cy="24" r="4"/>
+          </svg>
+          <span class="prof-label">CHINA WALL 338 FT · SE</span>
+        </div>
+      </div>
+
+      <!-- No-JS readable landmark guide -->
+      <noscript>
+        <ul class="noscript-landmarks">
+          <li><strong>Olds Hill (233 ft):</strong> Hill 2. Weekend crowds gather at the foot and night climbs run up the face.</li>
+          <li><strong>Comp Hill (254 ft):</strong> Hill 1. Steep northern climb beside Osborne Overlook.</li>
+          <li><strong>Brawley Slide (334 ft):</strong> Hill 3. Long, steep drop through the heart of the dunes.</li>
+          <li><strong>China Wall (338 ft):</strong> Hill 5. Massive straight-edged wall on the south flank.</li>
+          <li><strong>Sand Drags (307 ft):</strong> Flat quarter mile on the sand.</li>
+          <li><strong>Gecko Camps (255 ft):</strong> Camps and rigs strung along Gecko Road.</li>
+          <li><strong>Mirasol Lake:</strong> Blue water under red mountains across the Coachella Canal.</li>
+        </ul>
+      </noscript>
+    </section>
+
+    <!-- ================================================================
+         5. LATE GOLD — SAND DRAGS
+         ================================================================ -->
+    <section class="chapter chapter-drags" id="drags" data-phase="0.64">
+      <div class="sand-span tone-gold compact">
+        <div class="span-inner">
+          <p class="note-hand">Late gold · Quarter mile on sand</p>
+          <h2 class="big-type">Line up.<br>Watch the arm.</h2>
+          <p class="lead-copy">Stop at either end and someone rolls up beside you. Hold the front wheels up and chase your best time, speed, and wheelie.</p>
+        </div>
+      </div>
+
+      <div class="film-stage ridge-both">
+        <div class="stage-media">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="media/p-drags.webp">
+            <img src="media/l-drags.webp" alt="Sunset V8 sand car launching a tall wheelie down the quarter-mile sand drags past the crowd" loading="lazy" decoding="async">
+          </picture>
+          <video class="loop-vid" muted loop playsinline preload="none" data-clip="drags" aria-hidden="true"></video>
+        </div>
+        <div class="stage-overlay overlay-bottom">
+          <p class="stage-caption">Side-by-side starts, alone or with friends waiting at the line.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         6. STORM FRONT — SANDSTORM WALL -> INSIDE THE DUST
+         ================================================================ -->
+    <section class="chapter chapter-storm" id="storm" data-phase="0.75">
+      <div class="sand-span tone-storm compact">
+        <div class="span-inner">
+          <p class="note-hand light">West wind rising</p>
+          <h2 class="big-type">When the<br>wall rolls in.</h2>
+          <p class="lead-copy">The game warns you before a storm hits. Dust streams off every crest, helicopters stay grounded, and you see only as far as your headlights reach.</p>
+        </div>
+      </div>
+
+      <div class="film-stage storm-stage ridge-both" id="storm-stage">
+        <div class="stage-media">
+          <div class="storm-layer storm-outside" id="storm-outside">
+            <picture>
+              <source media="(max-aspect-ratio: 4/5)" srcset="media/p-storm-wall.webp">
+              <img src="media/l-storm-wall.webp" alt="Towering orange wall of blowing dust approaching sand cars across Glamis" loading="lazy" decoding="async">
+            </picture>
+            <video class="loop-vid" muted loop playsinline preload="none" data-clip="storm-wall" aria-hidden="true"></video>
+          </div>
+          <div class="storm-layer storm-inside" id="storm-inside">
+            <picture>
+              <source media="(max-aspect-ratio: 4/5)" srcset="media/p-storm-in.webp">
+              <img src="media/l-storm-in.webp" alt="Sand car driving deep inside the brown dust storm with blazing headlights" loading="lazy" decoding="async">
+            </picture>
+            <video class="loop-vid" muted loop playsinline preload="none" data-clip="storm-in" aria-hidden="true"></video>
+          </div>
+        </div>
+
+        <div class="stage-overlay overlay-bottom">
+          <div class="overlay-row">
+            <p class="stage-caption" id="storm-caption">The dust wall rolls in from the west and wipes the tracks clean.</p>
+            <div class="seg-switch" role="group" aria-label="Storm view">
+              <button type="button" class="seg-btn on" data-storm-pick="wall" aria-pressed="true">The Wall</button>
+              <button type="button" class="seg-btn" data-storm-pick="inside" aria-pressed="false">Headlights In</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         7. MIDNIGHT — LED WHIPS, POLICE PURSUIT & HELICOPTER SEARCHLIGHT
+         ================================================================ -->
+    <section class="chapter chapter-night" id="night" data-phase="0.86">
+      <div class="sand-span tone-night">
+        <div class="span-inner">
+          <p class="note-hand light">Midnight · Real moon and stars</p>
+          <h2 class="big-type">After dark.</h2>
+          <p class="lead-copy">Sun, moon, and stars stand where they stand over California. Switch on lightbars and LED whips, outrun patrol strobes, or fly with the searchlight.</p>
+        </div>
+      </div>
+
+      <!-- Beat 1: Moonlit Whips -->
+      <div class="film-stage ridge-top">
+        <div class="stage-media">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="media/p-night-whips.webp">
+            <img src="media/l-night-whips.webp" alt="Stormfang X4 launching over moonlit dunes with twin glowing neon green LED whips" loading="lazy" decoding="async">
+          </picture>
+          <video class="loop-vid" muted loop playsinline preload="none" data-clip="night-whips" aria-hidden="true"></video>
+        </div>
+        <div class="stage-overlay overlay-bottom">
+          <h3 class="beat-title">Twin whips in the dark</h3>
+        </div>
+      </div>
+
+      <!-- Beat 2: Police Pursuit -->
+      <div class="film-stage">
+        <div class="stage-media">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="media/p-night-patrol.webp">
+            <img src="media/l-night-patrol.webp" alt="Night police pursuit washing the sand red and blue as sand cars jump a crest" loading="lazy" decoding="async">
+          </picture>
+          <video class="loop-vid" muted loop playsinline preload="none" data-clip="night-patrol" aria-hidden="true"></video>
+        </div>
+        <div class="stage-overlay overlay-bottom">
+          <div class="overlay-row">
+            <div>
+              <h3 class="beat-title">Patrol on the sand</h3>
+              <p class="stage-caption">Sheriff cars, patrol pickups, county fire, and dune medics with lights and sirens.</p>
+            </div>
+            <figure class="medic-peek">
+              <img src="media/l-night-medic.webp" alt="Dune Medic 1600 sand rail passing under Sheriff Air 4 helicopter lift-off at night" loading="lazy" decoding="async">
+              <figcaption>Dune Medic 1600 &amp; Sheriff Air 4</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <!-- Beat 3: Helicopter Volumetric Searchlight -->
+      <div class="film-stage ridge-bottom">
+        <div class="stage-media">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="media/p-night-heli.webp">
+            <img src="media/l-night-heli.webp" alt="Sheriff helicopter hovering at night with a volumetric searchlight locked onto an airborne sand car" loading="lazy" decoding="async">
+          </picture>
+          <video class="loop-vid" muted loop playsinline preload="none" data-clip="night-heli" aria-hidden="true"></video>
+        </div>
+        <div class="stage-overlay overlay-bottom">
+          <h3 class="beat-title">Eyes overhead</h3>
+          <p class="stage-caption">A patrol helicopter sweeps the bowls, or climb in and fly three helicopters yourself.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         8. GOLDEN RETURN — RIDE WITH FRIENDS & FINALE
+         ================================================================ -->
+    <section class="chapter chapter-friends" id="friends" data-phase="0.96">
+      <div class="sand-span tone-sunset">
+        <div class="span-inner">
+          <p class="note-hand light">Golden hour · Same clock, same weather</p>
+          <h2 class="big-type">Ride with<br>friends.</h2>
+          <p class="lead-copy">Free-roam online together. Hook two winches onto a buried rig, talk on the car radio, run guided night rides, or follow tire tracks in hide and seek.</p>
+        </div>
+      </div>
+
+      <div class="film-stage ridge-both">
+        <div class="stage-media">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="media/p-friends.webp">
+            <img src="media/l-friends.webp" alt="Six machines launching together across the crest of China Wall in warm evening sun" loading="lazy" decoding="async">
+          </picture>
+          <video class="loop-vid" muted loop playsinline preload="none" data-clip="friends" aria-hidden="true"></video>
+        </div>
+        <div class="stage-overlay overlay-bottom">
+          <p class="note-hand light">China Wall. Six machines off the same lip.</p>
+        </div>
+      </div>
+
+      <!-- Blazing Sunset Silhouette Plate (unobstructed) + Quiet Dusk Closing Panel -->
+      <div class="finale" id="finale">
+        <div class="finale-plate">
+          <div class="stage-media">
+            <picture>
+              <source media="(max-aspect-ratio: 4/5)" srcset="media/p-sunset.webp">
+              <img src="media/l-sunset.webp" alt="Silhouette of a Stormfang X4 sand car hanging in mid-air against the setting desert sun" loading="lazy" decoding="async">
+            </picture>
+            <video class="loop-vid" muted loop playsinline preload="none" data-clip="sunset" aria-hidden="true"></video>
+          </div>
+          <div class="finale-plate-fade" aria-hidden="true"></div>
+        </div>
+
+        <div class="finale-body">
+          <div class="finale-inner">
+            <img class="studio-mark" src="img/sand-trap-games.webp" alt="Sand Trap Games logo" width="116" height="116" loading="lazy" decoding="async">
+            <div class="finale-wordmark" aria-hidden="true">
+              <svg viewBox="0 0 394 126">
+                <use fill="#f2431b" href="#glamis-word" x="5" y="5"/>
+                <use fill="#f8ecd6" href="#glamis-word"/>
+                <g transform="translate(19) skewX(-10)">
+                  <path fill="#ffd23c" d="M1 110H369V115H1Z"/>
+                  <path fill="#ff8a2a" d="M2 115H369V120H2Z"/>
+                  <path fill="#f2431b" d="M3 120H369V125H3Z"/>
+                </g>
+              </svg>
+            </div>
+            <p class="finale-status">In development by <strong>Sand Trap Games</strong>. Every picture here comes straight from the game.</p>
+
+            <div class="cta-row cta-center">
+              <a class="cta cta-fire" href="media/trailer.mp4" data-trailer>
+                <span class="tri" aria-hidden="true"></span>
+                <span>Watch the trailer</span>
+                <small>0:49</small>
+              </a>
+              <a class="cta cta-bone" href="https://discord.gg/g6YBACeM5U" target="_blank" rel="noopener">
+                <span>Join the Discord</span>
               </a>
             </div>
-          </div>
 
-          <div class="friends-media">
-            <div class="frame-16x9 shadow-lift">
-              <video class="lazy-vid" muted loop playsinline preload="none" poster="./img/poster-pack.jpg" data-src="./media/loop-pack.mp4"></video>
+            <div class="shorts-block" aria-label="YouTube Shorts">
+              <p class="shorts-kicker">
+                <span class="note-hand light">Watch on YouTube</span>
+                <a class="yt-main-link" href="https://youtu.be/p0MOaa6KJLY" data-yt="main" target="_blank" rel="noopener">Full trailer 0:49 &#8594;</a>
+              </p>
+              <div class="shorts-shelf">
+                <a class="short-card" href="https://youtube.com/shorts/nPYUbS-rCUY" data-yt="short1" target="_blank" rel="noopener">
+                  <img src="media/short-send.webp" alt="Send it at Glamis upright YouTube Short still" width="540" height="960" loading="lazy" decoding="async">
+                  <span class="short-badge">Short · 0:22</span>
+                  <span class="short-play" aria-hidden="true"><span class="tri"></span></span>
+                  <span class="short-title">Send it at Glamis</span>
+                </a>
+                <a class="short-card" href="https://youtube.com/shorts/hR1kJXVYml4" data-yt="short2" target="_blank" rel="noopener">
+                  <img src="media/short-cops.webp" alt="Running from the cops at Glamis upright YouTube Short still" width="540" height="960" loading="lazy" decoding="async">
+                  <span class="short-badge">Short · 0:21</span>
+                  <span class="short-play" aria-hidden="true"><span class="tri"></span></span>
+                  <span class="short-title">Running from the cops at Glamis</span>
+                </a>
+              </div>
             </div>
-            <p class="caption"><span class="hand">China Wall</span> — six machines leaving the crest together.</p>
           </div>
-        </div>
-
-        <div class="status-bar">
-          <p class="status-main"><strong>GLAMIS</strong> is in development by <strong>Sand Trap Games</strong>.</p>
-          <p class="status-sub">Everything shown on this page is captured directly from the game in progress. No dates, platforms, or pricing are decided yet.</p>
-          <p style="margin-top:1.4rem"><a class="btn-trailer" href="https://discord.gg/g6YBACeM5U" target="_blank" rel="noopener"><span>Join the Discord</span></a></p>
-          <p class="status-sub" style="margin-top:1.2rem">On YouTube: <a href="https://youtu.be/p0MOaa6KJLY" target="_blank" rel="noopener">Official trailer</a> · <a href="https://youtube.com/shorts/nPYUbS-rCUY" target="_blank" rel="noopener">Send it at Glamis</a> · <a href="https://youtube.com/shorts/hR1kJXVYml4" target="_blank" rel="noopener">Running from the cops at Glamis</a></p>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- 8. FOOTER & CREDITS -->
+  <!-- Honest Minimal Footer -->
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div class="footer-brand">
-        <img src="./img/studio-mark.jpg" width="44" height="44" style="border-radius:50%" alt="Sand Trap Games">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <img src="img/sand-trap-games.webp" alt="Sand Trap Games" width="56" height="56" loading="lazy" decoding="async">
         <div>
-          <p class="studio-name">Sand Trap Games</p>
-          <p class="footer-note">Independent project, not affiliated with any vehicle manufacturer, land management agency, or local business.</p>
+          <strong>Sand Trap Games</strong>
+          <p>Independent project, not affiliated with any vehicle maker, agency, or business. No cookies. Visits are counted with Cloudflare Web Analytics, without personal profiles.</p>
         </div>
       </div>
-
-      <div class="footer-credits">
-        <p><strong>Trailer music:</strong> &ldquo;Komodo Dragon (Instrumental)&rdquo; by Lemon Knife (<a href="https://freemusicarchive.org/music/lemon-knife/reptile-wisdom-instrumentals/komodo-dragon-instrumental/" rel="noopener noreferrer">Free Music Archive</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>.</p>
-        <p><strong>Terrain:</strong> Built from USGS 3D Elevation Program survey data (public domain).</p>
-        <p><strong>Fonts:</strong> <a href="./fonts/barlow-OFL.txt">Barlow (SIL OFL 1.1)</a> · <a href="./fonts/caveat-OFL.txt">Caveat (SIL OFL 1.1)</a>. No cookies. Visits are counted with Cloudflare Web Analytics, without personal profiles. <a href="https://discord.gg/g6YBACeM5U" target="_blank" rel="noopener">Discord</a></p>
+      <div class="foot-credits">
+        <p><strong>Trailer music:</strong> &ldquo;Komodo Dragon (Instrumental)&rdquo; by Lemon Knife (<a href="https://freemusicarchive.org/music/lemon-knife/reptile-wisdom-instrumentals/komodo-dragon-instrumental/" target="_blank" rel="noopener">Free Music Archive</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+        <p><strong>Terrain:</strong> USGS 3D Elevation Program (public domain).</p>
+        <p><strong>Fonts:</strong> <a href="fonts/barlow-OFL.txt">Barlow (SIL OFL 1.1)</a> · <a href="fonts/caveat-OFL.txt">Caveat (SIL OFL 1.1)</a> · <a href="https://discord.gg/g6YBACeM5U" target="_blank" rel="noopener">Discord</a> · <a href="https://youtu.be/p0MOaa6KJLY" data-yt="main" target="_blank" rel="noopener">YouTube</a></p>
       </div>
     </div>
   </footer>
 
-  <!-- ON-PAGE TRAILER THEATRE MODAL -->
-  <div class="modal" id="trailer-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
-    <div class="modal-backdrop" data-close-trailer></div>
-    <div class="modal-box">
-      <div class="modal-bar">
-        <h2 id="modal-title">GLAMIS — Official Trailer</h2>
-        <div class="modal-bar-right">
-          <a class="modal-yt" id="modal-yt" href="#" rel="noopener noreferrer" hidden>Watch on YouTube</a>
-          <button type="button" class="modal-close" data-close-trailer aria-label="Close trailer">Close &times;</button>
+  <!-- On-Page Cinema Trailer Modal (plays with sound immediately on click) -->
+  <div class="cinema" id="cinema" role="dialog" aria-modal="true" aria-label="GLAMIS Official Trailer" hidden>
+    <div class="cinema-backdrop" data-close-cinema></div>
+    <div class="cinema-box">
+      <div class="cinema-bar">
+        <span class="cinema-title">GLAMIS - Official Trailer 0:49</span>
+        <div class="cinema-bar-right">
+          <a class="cinema-yt" href="https://youtu.be/p0MOaa6KJLY" data-yt="main" target="_blank" rel="noopener">Watch on YouTube &#8594;</a>
+          <button type="button" class="cinema-close" id="cinema-close" aria-label="Close trailer">&times;</button>
         </div>
       </div>
-      <div class="modal-stage">
-        <video id="trailer-player" controls playsinline preload="none" poster="./img/og-image.jpg">
-          <source src="./media/trailer.mp4" type="video/mp4">
+      <div class="cinema-frame">
+        <video id="trailer-video" controls playsinline preload="none" poster="og.jpg">
+          <source src="media/trailer.mp4" type="video/mp4">
         </video>
       </div>
     </div>
   </div>
 
-  <script src="./app.js" defer></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "bad38bf1fb7a46789a4ed262fcdcb9d9"}'></script>
+  <script src="dunes-gl.js" defer></script>
+  <script src="app.js" defer></script>
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "bad38bf1fb7a46789a4ed262fcdcb9d9"}'></script>
 </body>
 </html>

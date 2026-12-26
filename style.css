@@ -1,808 +1,1641 @@
-/* GLAMIS website — palette, fonts, and whip-flag identity straight from the game */
+/* ==========================================================================
+   GLAMIS — Site 2 ("One Day Across the Real Dunes")
+   Phone-first (390x844), scaling cleanly up to 2560px.
+   Bright where the game is bright; calm reduced-motion & no-JS fallbacks.
+   ========================================================================== */
+
 @font-face {
-  font-family: Glamis;
-  src: url(./fonts/glamis.woff2) format("woff2");
+  font-family: 'Glamis';
+  src: url('fonts/glamis.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: Barlow;
-  src: url(./fonts/barlow-medium.woff2) format("woff2");
+  font-family: 'Barlow';
+  src: url('fonts/barlow-medium.woff2') format('woff2');
   font-weight: 500;
+  font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: Barlow;
-  src: url(./fonts/barlow-bold.woff2) format("woff2");
+  font-family: 'Barlow';
+  src: url('fonts/barlow-bold.woff2') format('woff2');
   font-weight: 700;
+  font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: Caveat;
-  src: url(./fonts/caveat.woff2) format("woff2");
+  font-family: 'Caveat';
+  src: url('fonts/caveat.woff2') format('woff2');
   font-weight: 400 700;
+  font-style: normal;
   font-display: swap;
 }
 
 :root {
-  --bone: #f8ecd6;
-  --bone-dim: rgba(248, 236, 214, 0.72);
-  --bone-faint: rgba(248, 236, 214, 0.16);
-  --night: #140c08;
-  --flag: #f2431b;
   --sun: #ffd23c;
   --amber: #ff8a2a;
-  --sand-deep: #1e130c;
-  --storm-bg: #231309;
-  --midnight: #080d1a;
-  --radius: 6px;
-  --wrap: min(1240px, calc(100vw - 40px));
-  --scroll-p: 0;
+  --flag: #f2431b;
+  --bone: #f8ecd6;
+  --noon-sand: #ecd3a5;
+  --gold-sand: #dfa75e;
+  --ink: #1d120b;
+  --ink-soft: rgba(29, 18, 11, 0.78);
+  --night: #0b111f;
+  --earth: #1a110b;
+
+  --pad-x: clamp(18px, 5vw, 64px);
+  --max-w: 1360px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Smooth wind-carved dune ridge SVG masks for organic transitions */
+  --ridge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 1200' preserveAspectRatio='none'%3E%3Cpath d='M0 54 C310 6 580 74 930 28 C1170 -2 1320 34 1440 18 L1440 1200 L0 1200 Z' fill='%23fff'/%3E%3C/svg%3E");
+  --ridge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 1200' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L1440 0 L1440 1156 C1180 1196 920 1126 570 1172 C310 1204 140 1164 0 1184 Z' fill='%23fff'/%3E%3C/svg%3E");
+  --ridge-both: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 1200' preserveAspectRatio='none'%3E%3Cpath d='M0 46 C320 2 620 68 960 22 C1190 -4 1340 28 1440 16 L1440 1162 C1160 1198 860 1134 520 1176 C280 1202 120 1166 0 1182 Z' fill='%23fff'/%3E%3C/svg%3E");
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
-  background: var(--night);
-  color: var(--bone);
-  font-family: Barlow, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--noon-sand);
+  color: var(--ink);
+  font-family: 'Barlow', system-ui, -apple-system, sans-serif;
   font-weight: 500;
-  line-height: 1.5;
-  scroll-behavior: smooth;
+  line-height: 1.45;
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  background: var(--night);
-  color: var(--bone);
-  overflow-x: hidden;
+  overflow-x: clip;
+  background: transparent;
 }
 
 img, video, svg { display: block; max-width: 100%; }
-a { color: var(--sun); text-underline-offset: 0.18em; }
-a:hover { color: var(--bone); }
-button { font: inherit; color: inherit; cursor: pointer; }
-
-:focus-visible {
-  outline: 2px solid var(--sun);
-  outline-offset: 3px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px; height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
+button, a { font: inherit; color: inherit; }
 
 .skip {
-  position: fixed; left: 12px; top: 12px; z-index: 999;
-  background: var(--sun); color: var(--night);
-  font-weight: 700; padding: 10px 16px; border-radius: 4px;
-  text-decoration: none;
-  clip-path: inset(50%);
-  opacity: 0;
-  pointer-events: none;
-}
-.skip:focus {
-  clip-path: none;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.wrap {
-  width: var(--wrap);
-  margin-inline: auto;
-}
-
-/* ---- Signature Whip-Flag Scroll Mast (slim right-edge on phones, full left-margin on wide desktop) ---- */
-.mast {
   position: fixed;
-  right: 3px;
-  top: 50%;
-  transform: translateY(-50%);
-  height: min(36svh, 240px);
-  width: 15px;
-  z-index: 40;
-  pointer-events: none;
-}
-.mast-pole {
-  position: absolute;
-  right: 2px; top: 0; bottom: 0;
-  width: 1.5px;
-  background: rgba(248, 236, 214, 0.24);
-}
-.mast-fill {
-  position: absolute;
-  left: 0; top: 0; width: 100%;
-  height: 100%;
-  background: linear-gradient(180deg, var(--sun), var(--amber), var(--flag));
-  transform-origin: top;
-  transform: scaleY(var(--scroll-p));
-  will-change: transform;
-}
-.mast-flag {
-  position: absolute;
-  right: 3px; top: 0;
-  width: 12px; height: 8px;
-  background: var(--flag);
-  clip-path: polygon(100% 0, 0 14%, 22% 50%, 0 86%, 100% 100%);
-  transform: translateY(calc(var(--scroll-p) * (min(36svh, 240px) - 8px)));
-  will-change: transform;
-  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.65));
-}
-.mast-clock {
-  display: none;
-}
-@media (min-width: 1360px) {
-  .mast {
-    left: 14px; right: auto;
-    height: min(44vh, 320px);
-    width: 34px;
-  }
-  .mast-pole { left: 4px; right: auto; width: 2px; }
-  .mast-flag {
-    left: 5px; right: auto;
-    width: 24px; height: 14px;
-    clip-path: polygon(0 0, 100% 12%, 78% 50%, 100% 88%, 0 100%);
-    transform: translateY(calc(var(--scroll-p) * (min(44vh, 320px) - 14px)));
-  }
-  .mast-clock {
-    display: block;
-    position: absolute;
-    left: 14px; bottom: -26px;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--bone-dim);
-    white-space: nowrap;
-  }
-}
-
-/* ---- 1. HERO (100svh, first-second hold) ---- */
-.hero {
-  position: relative;
-  min-height: 100svh;
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-  background: var(--night);
-}
-
-.hero-media {
-  position: absolute;
-  inset: 0;
-  width: 100%; height: 100%;
-  object-fit: cover;
-  object-position: center 45%;
-}
-
-.hero-veil {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgba(20, 12, 8, 0.55) 0%, rgba(20, 12, 8, 0.08) 38%, rgba(20, 12, 8, 0.42) 68%, rgba(20, 12, 8, 0.94) 100%),
-    radial-gradient(ellipse at 25% 85%, rgba(20, 12, 8, 0.65), transparent 65%);
-}
-
-.hero-inner {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 100svh;
-  padding: max(28px, env(safe-area-inset-top) + 18px) 0 max(28px, env(safe-area-inset-bottom) + 20px);
-}
-
-.wordmark {
-  width: clamp(210px, 56vw, 410px);
-  height: auto;
-  fill: var(--bone);
-  filter: drop-shadow(0 6px 24px rgba(14, 6, 2, 0.6));
-}
-.wordmark .under { fill: var(--flag); }
-.wordmark .s1 { fill: var(--sun); }
-.wordmark .s2 { fill: var(--amber); }
-.wordmark .s3 { fill: var(--flag); }
-
-.hero-copy {
-  margin-top: auto;
-  padding-top: 28vh;
-  max-width: 640px;
-}
-
-.hero-lead {
-  margin: 0 0 22px;
-  font-family: Glamis, Barlow, sans-serif;
-  font-size: clamp(1.65rem, 4.6vw, 2.85rem);
-  line-height: 1.06;
-  letter-spacing: 0.01em;
-  color: var(--bone);
-  text-shadow: 0 3px 18px rgba(10, 5, 2, 0.65);
-}
-
-/* Primary Whip-Flag Bevel CTA */
-.btn-trailer {
-  display: inline-flex;
-  align-items: center;
-  gap: 13px;
-  padding: 15px 28px 15px 22px;
-  background: var(--flag);
-  color: var(--bone);
-  text-decoration: none;
-  font-family: Glamis, Barlow, sans-serif;
-  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
-  letter-spacing: 0.03em;
-  line-height: 1;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  transition: transform 150ms cubic-bezier(.2, .9, .25, 1), background-color 150ms ease;
-  box-shadow: 0 10px 28px rgba(242, 67, 27, 0.35);
-}
-.btn-trailer:hover {
-  background: #ff562e;
-  color: #fff;
-  transform: translateY(-2px);
-}
-.btn-trailer:active { transform: translateY(0); }
-
-.btn-play {
-  width: 0; height: 0;
-  border-style: solid;
-  border-width: 8px 0 8px 14px;
-  border-color: transparent transparent transparent var(--bone);
-}
-
-.btn-dur {
-  font-family: Barlow, sans-serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 4px 7px;
-  background: rgba(20, 12, 8, 0.34);
-  border-radius: 3px;
-}
-
-.hero-note {
-  margin: 22px 0 0;
-  font-size: 0.85rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--bone-dim);
-}
-
-/* ---- Shared Section Typography & Media Frames ---- */
-.band {
-  padding: clamp(56px, 9vw, 112px) 0;
-  position: relative;
-}
-
-.kicker {
-  display: inline-block;
-  margin-bottom: 10px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--amber);
-}
-
-h2 {
-  margin: 0 0 14px;
-  font-family: Glamis, Barlow, sans-serif;
-  font-size: clamp(2rem, 5.2vw, 3.6rem);
-  line-height: 1;
-  font-weight: 400;
-  letter-spacing: 0.01em;
-}
-
-h3 {
-  margin: 0 0 8px;
-  font-family: Glamis, Barlow, sans-serif;
-  font-size: clamp(1.35rem, 2.6vw, 1.95rem);
-  font-weight: 400;
-  line-height: 1.08;
-}
-
-.sec-head {
-  max-width: 680px;
-  margin-bottom: clamp(26px, 4vw, 44px);
-}
-
-.sec-sub {
-  margin: 0;
-  font-size: clamp(1rem, 1.6vw, 1.18rem);
-  color: var(--bone-dim);
-}
-
-.hand {
-  font-family: Caveat, cursive;
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--sun);
-  line-height: 1.1;
-}
-
-.frame-16x9 {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  width: 100%;
-  background: #0d0806;
-  border-radius: var(--radius);
-  overflow: hidden;
-  border: 1px solid rgba(248, 236, 214, 0.12);
-}
-
-.frame-16x9 video,
-.frame-16x9 img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-}
-
-.shadow-lift {
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
-}
-
-.caption {
-  margin: 12px 0 0;
-  font-size: 0.94rem;
-  color: var(--bone-dim);
-}
-
-/* ---- 2. GARAGE BAND ---- */
-.band-garage {
-  background: linear-gradient(180deg, #140c08 0%, #1d120b 100%);
-  border-top: 3px solid var(--flag);
-}
-
-.garage-tabs-wrap {
-  position: relative;
-  margin-bottom: 18px;
-}
-.garage-tabs-wrap::after {
-  content: "";
-  position: absolute;
-  right: 0; top: 0; bottom: 14px;
-  width: 58px;
-  background: linear-gradient(90deg, rgba(25, 15, 10, 0), rgba(25, 15, 10, 0.96) 72%);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 160ms ease;
-}
-.garage-tabs-wrap.has-more::after { opacity: 1; }
-
-.garage-tabs {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 14px;
-  padding-right: 44px;
-  -webkit-overflow-scrolling: touch;
-}
-.garage-tabs::-webkit-scrollbar { display: none; }
-
-.tabs-arrow {
-  position: absolute;
-  top: 2px;
-  z-index: 4;
-  width: 34px; height: 40px;
-  border: 1px solid rgba(248, 236, 214, 0.32);
-  background: rgba(20, 12, 8, 0.92);
-  color: var(--sun);
-  font-size: 1.55rem;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 4px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
-}
-.tabs-arrow[hidden] { display: none; }
-.tabs-prev { left: 0; }
-.tabs-next { right: 0; }
-.tabs-arrow:hover { background: var(--flag); color: var(--bone); border-color: var(--flag); }
-
-.garage-tabs button {
-  flex: none;
-  border: 1px solid rgba(248, 236, 214, 0.18);
-  background: rgba(248, 236, 214, 0.04);
-  color: var(--bone-dim);
-  padding: 11px 18px;
-  font-family: Glamis, Barlow, sans-serif;
-  font-size: 1.05rem;
-  letter-spacing: 0.02em;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-}
-.garage-tabs button:hover {
-  color: var(--bone);
-  border-color: rgba(248, 236, 214, 0.45);
-}
-.garage-tabs button[aria-selected="true"] {
-  background: var(--bone);
-  color: var(--night);
-  border-color: var(--bone);
-}
-
-.veh-panel { display: none; }
-.veh-panel.is-active { display: block; }
-
-/* Without JS: show all vehicles cleanly stacked */
-.no-js .garage-tabs { display: none; }
-.no-js .veh-panel { display: block; margin-bottom: 36px; }
-
-.veh-meta {
-  display: grid;
-  gap: 6px;
-  margin-top: 16px;
-  padding-left: 14px;
-  border-left: 3px solid var(--flag);
-  max-width: 680px;
-}
-.veh-meta p { margin: 0; color: var(--bone-dim); font-size: 1.05rem; }
-
-/* ---- 3. REAL DRIVING + SAND DRAGS (Asymmetric Split) ---- */
-.band-drive {
-  background: linear-gradient(180deg, #1d120b 0%, #24170e 100%);
-}
-
-.split-asymm {
-  display: grid;
-  gap: clamp(32px, 5vw, 56px);
-}
-@media (min-width: 900px) {
-  .split-asymm {
-    grid-template-columns: 1.25fr 0.95fr;
-    align-items: start;
-  }
-  .split-side { margin-top: 96px; }
-}
-
-.split-lead p {
-  margin: 0 0 24px;
-  color: var(--bone-dim);
-  font-size: 1.08rem;
-  max-width: 560px;
-}
-.split-lead .caption { margin-top: 12px; margin-bottom: 0; }
-
-.side-text {
-  margin-top: 20px;
-  padding-left: 14px;
-  border-left: 3px solid var(--sun);
-}
-.side-text p { margin: 0; color: var(--bone-dim); font-size: 1.02rem; }
-
-/* ---- 4. INTERACTIVE USGS MAP BAND ---- */
-.band-map {
-  background: linear-gradient(180deg, #24170e 0%, #1c130c 100%);
-  border-top: 1px solid var(--bone-faint);
-}
-
-.map-layout {
-  display: grid;
-  gap: 28px;
-  align-items: start;
-}
-@media (min-width: 900px) {
-  .map-layout {
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 36px;
-  }
-}
-
-.map-board {
-  position: relative;
-  border-radius: var(--radius);
-  overflow: hidden;
-  border: 1px solid rgba(248, 236, 214, 0.22);
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
-  background: #2c2015;
-}
-.map-board img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.pin {
-  position: absolute;
-  left: var(--px);
-  top: var(--py);
-  transform: translate(-50%, -50%);
-  background: none;
-  border: 0;
-  padding: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  z-index: 3;
-}
-.pin-dot {
-  width: 16px; height: 16px;
-  border-radius: 50%;
-  background: var(--flag);
-  border: 2.5px solid var(--bone);
-  box-shadow: 0 0 0 3px rgba(20, 12, 8, 0.65), 0 4px 12px rgba(0, 0, 0, 0.5);
-  transition: transform 160ms ease, background-color 160ms ease;
-}
-.pin-label {
-  padding: 3px 8px;
-  border-radius: 3px;
-  background: rgba(20, 12, 8, 0.88);
-  color: var(--bone);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  border: 1px solid rgba(248, 236, 214, 0.22);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-}
-.pin:hover .pin-dot,
-.pin.is-active .pin-dot {
-  transform: scale(1.3);
-  background: var(--sun);
-}
-.pin.is-active .pin-label {
-  background: var(--sun);
-  color: var(--night);
-  border-color: var(--sun);
-}
-
-.map-card {
-  display: none;
-  background: rgba(20, 12, 8, 0.72);
-  border: 1px solid rgba(248, 236, 214, 0.16);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-}
-.map-card.is-active { display: block; }
-.no-js .map-card { display: block; margin-bottom: 18px; }
-.no-js .pin { display: none; }
-
-.pin-left { flex-direction: row-reverse; }
-.map-card img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-.map-card-body {
-  padding: 18px 20px 22px;
-}
-.map-card-body h3 { margin-top: 4px; }
-.map-card-body p { margin: 0; color: var(--bone-dim); }
-
-.map-footnote {
-  margin: 18px 0 0;
-  font-size: 0.94rem;
-  color: var(--bone-dim);
-}
-
-/* ---- 5. FULL-BLEED SANDSTORM BAND ---- */
-.band-storm {
-  padding: 0;
-  background: var(--storm-bg);
-}
-
-.cinema-bleed {
-  position: relative;
-  min-height: clamp(420px, 68svh, 760px);
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-}
-
-.cinema-bleed video {
-  position: absolute;
-  inset: 0;
-  width: 100%; height: 100%;
-  object-fit: cover;
-}
-
-.cinema-grad {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(28, 19, 12, 0.45) 0%, rgba(35, 19, 9, 0.15) 40%, rgba(8, 13, 26, 0.92) 100%);
-}
-
-.cinema-copy {
-  position: relative;
-  z-index: 2;
-  padding: 56px 0 clamp(44px, 7vw, 84px);
-}
-.cinema-copy-inner { max-width: 660px; }
-.cinema-copy p {
-  margin: 0;
-  font-size: clamp(1.02rem, 1.8vw, 1.2rem);
-  color: var(--bone);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
-}
-
-/* ---- 6. AFTER DARK: MOONLIT NIGHT, POLICE & HELICOPTER ---- */
-.band-night {
-  background:
-    radial-gradient(ellipse at 72% 18%, rgba(44, 72, 138, 0.24), transparent 58%),
-    linear-gradient(180deg, #080d1a 0%, #0b1122 65%, #160d0b 100%);
-}
-.band-night .kicker { color: #7db4ff; }
-
-.night-hero {
-  margin: 0 0 clamp(32px, 5vw, 56px);
-}
-.night-hero figcaption {
-  margin-top: 12px;
-  color: var(--bone-dim);
-  font-size: 0.96rem;
-}
-
-.night-duo {
-  display: grid;
-  gap: clamp(28px, 4vw, 44px);
-}
-@media (min-width: 820px) {
-  .night-duo {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-  .night-beat-offset { margin-top: 56px; }
-}
-.night-beat h3 { margin-top: 16px; }
-.night-beat p { margin: 0; color: var(--bone-dim); }
-
-/* ---- 7. RIDE WITH FRIENDS: SUNSET PACK FINALE ---- */
-.band-friends {
-  background:
-    radial-gradient(ellipse at 80% 10%, rgba(242, 67, 27, 0.16), transparent 55%),
-    linear-gradient(180deg, #160d0b 0%, #140c08 100%);
-}
-
-.friends-grid {
-  display: grid;
-  gap: clamp(28px, 5vw, 52px);
-  align-items: center;
-}
-@media (min-width: 900px) {
-  .friends-grid { grid-template-columns: 0.92fr 1.18fr; }
-}
-
-.friends-copy p {
-  margin: 0 0 24px;
-  color: var(--bone-dim);
-  font-size: 1.06rem;
-}
-
-.status-bar {
-  margin-top: clamp(48px, 8vw, 88px);
-  padding: 26px 24px;
-  border-top: 2px solid var(--flag);
-  border-bottom: 1px solid var(--bone-faint);
-  background: rgba(248, 236, 214, 0.03);
-}
-.status-main {
-  margin: 0 0 8px;
-  font-size: clamp(1.1rem, 2.2vw, 1.38rem);
-  color: var(--bone);
-}
-.status-sub {
-  margin: 0;
-  color: var(--bone-dim);
-  font-size: 0.96rem;
-}
-
-/* ---- 8. FOOTER ---- */
-.site-footer {
-  background: #0d0805;
-  padding: 40px 0 max(44px, env(safe-area-inset-bottom) + 28px);
-  font-size: 0.88rem;
-  color: var(--bone-dim);
-}
-
-.footer-inner {
-  display: grid;
-  gap: 24px;
-}
-@media (min-width: 820px) {
-  .footer-inner {
-    grid-template-columns: 1fr 1.2fr;
-    align-items: start;
-    gap: 44px;
-  }
-}
-
-.footer-brand {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-}
-.footer-brand img { flex: none; border-radius: 7px; }
-.studio-name {
-  margin: 0 0 4px;
-  font-family: Glamis, Barlow, sans-serif;
-  font-size: 1.1rem;
-  color: var(--bone);
-  letter-spacing: 0.03em;
-}
-.footer-note { margin: 0; }
-
-.footer-credits p { margin: 0 0 8px; }
-.footer-credits p:last-child { margin-bottom: 0; }
-.footer-credits strong { color: var(--bone); }
-
-/* ---- ON-PAGE TRAILER THEATRE MODAL ---- */
-.modal {
-  position: fixed;
-  inset: 0;
+  top: -100px;
+  left: 16px;
   z-index: 200;
-  display: grid;
-  place-items: center;
-  padding: 16px;
+  background: var(--ink);
+  color: var(--bone);
+  padding: 10px 16px;
+  font-weight: 700;
+  text-decoration: none;
 }
-.modal[hidden] { display: none; }
+.skip:focus { top: 16px; }
 
-.modal-backdrop {
-  position: absolute;
+/* Live fixed WebGL terrain canvas behind the entire day-to-night scroll */
+#dunes {
+  position: fixed;
   inset: 0;
-  background: rgba(8, 5, 3, 0.92);
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
 
-.modal-box {
-  position: relative;
-  z-index: 2;
-  width: min(1180px, 100%);
-  background: #140c08;
-  border: 1px solid rgba(248, 236, 214, 0.2);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8);
+/* No-JS / no-WebGL graceful desert gradient canvas background */
+html.no-js body,
+html.no-webgl body {
+  background: linear-gradient(
+    180deg,
+    #f2dfb7 0%,
+    #e9c683 28%,
+    #dfab5d 52%,
+    #c67735 72%,
+    #111b31 84%,
+    #25233a 92%,
+    #d66d2e 100%
+  );
 }
+html.no-js #dunes { display: none; }
 
-.modal-bar {
+main, footer { position: relative; z-index: 2; }
+
+/* ==========================================================================
+   Floating Top Bar (appears after Hero)
+   ========================================================================== */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid rgba(248, 236, 214, 0.12);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--pad-x) 10px;
+  opacity: 0;
+  transform: translateY(-16px);
+  pointer-events: none;
+  transition: opacity 280ms var(--ease), transform 280ms var(--ease), background-color 320ms;
+  background: linear-gradient(180deg, rgba(20, 12, 8, 0.56), rgba(20, 12, 8, 0));
 }
-.modal-bar h2 {
+.topbar.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.top-brand {
+  display: inline-flex;
+  align-items: center;
+  width: clamp(88px, 16vw, 126px);
+  filter: drop-shadow(0 2px 8px rgba(20, 12, 8, 0.45));
+}
+.top-actions { display: flex; align-items: center; gap: 8px; }
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  transition: transform 160ms var(--ease), background-color 160ms;
+}
+.pill-btn:active { transform: scale(0.96); }
+.pill-btn b { font-weight: 500; opacity: 0.85; font-size: 0.78rem; }
+.pill-fire { background: var(--flag); color: var(--bone); }
+.pill-fire:hover { background: #ff562c; }
+.pill-ghost {
+  background: rgba(248, 236, 214, 0.9);
+  color: var(--ink);
+}
+.pill-ghost:hover { background: #fff; }
+
+/* ==========================================================================
+   Right-Edge Whip-Flag Sun Clock & Real Elevation Altimeter
+   ========================================================================== */
+.whip-rail {
+  position: fixed;
+  right: max(8px, env(safe-area-inset-right, 0px));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms var(--ease);
+}
+.whip-rail.show { opacity: 1; }
+html.no-js .whip-rail { display: none; }
+@media (max-width: 820px) {
+  .whip-rail { display: none !important; }
+}
+
+.whip-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  color: var(--bone);
+  text-shadow: 0 1px 6px rgba(15, 9, 5, 0.85);
+}
+.whip-alt { color: var(--sun); }
+
+.whip-mast {
+  position: relative;
+  width: 24px;
+  height: min(36vh, 220px);
+}
+.whip-pole {
+  position: absolute;
+  right: 4px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(255,210,60,0.85), rgba(248,236,214,0.45), rgba(242,67,27,0.85));
+  border-radius: 2px;
+  box-shadow: 0 0 6px rgba(15, 9, 5, 0.5);
+}
+.whip-flag {
+  position: absolute;
+  right: 6px;
+  top: 0;
+  width: 18px;
+  height: 11px;
+  background: var(--flag);
+  clip-path: polygon(100% 0, 0 10%, 24% 50%, 0 90%, 100% 100%);
+  transform: translateY(var(--whip-y, 0px));
+  filter: drop-shadow(0 1px 4px rgba(20, 8, 2, 0.65));
+  will-change: transform;
+}
+
+/* ==========================================================================
+   Shared Media & Buttons
+   ========================================================================== */
+.stage-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #c79a5b;
+}
+.stage-media picture,
+.stage-media img,
+.stage-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage-media video.loop-vid {
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+.stage-media video.loop-vid.ready { opacity: 1; }
+html.no-js .stage-media video.loop-vid { display: none; }
+
+.tri {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 5px 0 5px 9px;
+  border-color: transparent transparent transparent currentColor;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: center;
+}
+.cta-center { justify-content: center; }
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 12px 24px;
+  font-family: 'Barlow', sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 2.4vw, 1.08rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: transform 180ms var(--ease), background-color 180ms, color 180ms;
+}
+.cta:hover { transform: translateY(-2px); }
+.cta:active { transform: scale(0.97); }
+.cta small {
+  font-weight: 500;
+  font-size: 0.8em;
+  padding: 2px 6px;
+  background: rgba(20, 12, 8, 0.25);
+}
+.cta-fire {
+  background: linear-gradient(135deg, var(--flag), var(--amber));
+  color: var(--bone);
+  box-shadow: 0 10px 28px rgba(242, 67, 27, 0.35);
+}
+.cta-fire:hover { background: linear-gradient(135deg, #ff5428, #ff9d3b); }
+.cta-bone {
+  background: rgba(248, 236, 214, 0.92);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(20, 12, 8, 0.22);
+}
+.cta-bone:hover { background: #fff; }
+
+/* ==========================================================================
+   1. FIRST SECOND — HERO (100svh, Bright Golden Sky, Full-Bleed)
+   ========================================================================== */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  color: var(--bone);
+  overflow: hidden;
+}
+.hero-media {
+  position: absolute;
+  inset: 0;
+}
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(24, 38, 66, 0.32) 0%, rgba(24, 38, 66, 0.02) 30%, rgba(20, 12, 8, 0.04) 56%, rgba(20, 12, 8, 0.62) 92%, rgba(20, 12, 8, 0.72) 100%);
+  pointer-events: none;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100svh;
+  max-width: var(--max-w);
+  width: 100%;
+  margin: 0 auto;
+  padding: calc(26px + env(safe-area-inset-top, 0px)) var(--pad-x) calc(62px + env(safe-area-inset-bottom, 0px));
+}
+
+.hero-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.wordmark {
   margin: 0;
-  font-size: 1.15rem;
+  width: clamp(210px, 62vw, 480px);
+  filter: drop-shadow(0 8px 24px rgba(18, 9, 4, 0.42));
 }
-.modal-bar-right {
+.hero-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bone);
+  text-shadow: 0 1px 8px rgba(18, 10, 5, 0.65);
+}
+
+.hero-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 600px;
+}
+.hero-line {
+  margin: 0;
+  font-family: 'Glamis', 'Barlow', sans-serif;
+  font-size: clamp(1.65rem, 5.4vw, 3.1rem);
+  line-height: 0.98;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: var(--bone);
+  text-shadow: 0 3px 18px rgba(16, 8, 3, 0.62);
+}
+
+.scroll-cue {
+  margin: 6px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.2rem;
+  color: var(--sun);
+  text-shadow: 0 1px 8px rgba(15, 8, 3, 0.8);
+}
+.cue-flag {
+  width: 18px;
+  height: 11px;
+  background: var(--flag);
+  clip-path: polygon(0 0, 100% 10%, 78% 50%, 100% 90%, 0 100%);
+  animation: flutter 1.8s ease-in-out infinite;
+}
+@keyframes flutter {
+  0%, 100% { transform: skewY(0deg) translateY(0); }
+  50% { transform: skewY(-6deg) translateY(3px); }
+}
+
+.hero-crest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  width: 100%;
+  height: clamp(32px, 5.5vw, 72px);
+  z-index: 4;
+  pointer-events: none;
+}
+html.js.has-gl .hero-crest { display: none; }
+
+/* ==========================================================================
+   Open Live-Dunes Breathing Spans (Transparent over live WebGL terrain!)
+   ========================================================================== */
+.sand-span {
+  position: relative;
+  min-height: clamp(300px, 44svh, 520px);
   display: flex;
   align-items: center;
+  padding: clamp(56px, 9svh, 110px) var(--pad-x) clamp(44px, 7svh, 88px);
+}
+.sand-span.compact {
+  min-height: clamp(260px, 36svh, 430px);
+}
+
+.span-inner {
+  max-width: var(--max-w);
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
   gap: 14px;
 }
-.modal-yt { font-size: 0.9rem; font-weight: 700; }
 
-.modal-close {
-  border: 1px solid rgba(248, 236, 214, 0.28);
-  background: rgba(248, 236, 214, 0.06);
+.note-hand {
+  margin: 0;
+  font-family: 'Caveat', cursive;
+  font-size: clamp(1.25rem, 3.4vw, 1.65rem);
+  line-height: 1.1;
+  color: #8b330c;
+}
+.note-hand.light {
+  color: var(--sun);
+  text-shadow: 0 1px 10px rgba(15, 8, 3, 0.8);
+}
+
+.big-type {
+  margin: 0;
+  font-family: 'Glamis', 'Barlow', sans-serif;
+  font-size: clamp(2.8rem, 11vw, 7.6rem);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.lead-copy {
+  margin: 0;
+  max-width: 52ch;
+  font-size: clamp(1rem, 2.3vw, 1.24rem);
+  line-height: 1.48;
+  font-weight: 500;
+}
+
+/* Tone palettes tuned for high legibility directly over the live WebGL sky & sand */
+.tone-day {
+  color: var(--ink);
+  background: linear-gradient(180deg, rgba(246, 232, 203, 0.38) 0%, rgba(246, 232, 203, 0.14) 60%, rgba(246, 232, 203, 0) 100%);
+}
+.tone-day .big-type {
+  color: var(--ink);
+  text-shadow: 0 2px 24px rgba(255, 247, 228, 0.65);
+}
+.tone-day .lead-copy {
+  color: #24160c;
+  text-shadow: 0 1px 14px rgba(255, 245, 224, 0.78);
+}
+
+.tone-gold {
+  color: var(--ink);
+  background: linear-gradient(180deg, rgba(247, 212, 152, 0.32), rgba(247, 212, 152, 0));
+}
+.tone-gold .big-type {
+  color: var(--ink);
+  text-shadow: 0 2px 22px rgba(255, 230, 178, 0.65);
+}
+.tone-gold .lead-copy {
+  color: #23140a;
+  text-shadow: 0 1px 14px rgba(255, 228, 174, 0.7);
+}
+.tone-gold .note-hand { color: #6e2608; }
+
+.tone-storm {
   color: var(--bone);
-  padding: 6px 14px;
-  border-radius: 4px;
-  font-weight: 700;
+  background: linear-gradient(180deg, rgba(64, 30, 11, 0.34), rgba(64, 30, 11, 0.08));
 }
-.modal-close:hover { background: var(--flag); border-color: var(--flag); }
+.tone-storm .big-type,
+.tone-storm .lead-copy {
+  text-shadow: 0 3px 22px rgba(28, 12, 4, 0.78);
+}
 
-.modal-stage {
-  background: #000;
-  aspect-ratio: 16 / 9;
+.tone-night {
+  color: var(--bone);
+  background: linear-gradient(180deg, rgba(8, 14, 28, 0.36), rgba(8, 14, 28, 0.06));
+}
+.tone-night .big-type {
+  color: var(--bone);
+  text-shadow: 0 4px 28px rgba(4, 8, 18, 0.9);
+}
+.tone-night .lead-copy {
+  color: rgba(248, 236, 214, 0.92);
+  text-shadow: 0 2px 14px rgba(4, 8, 18, 0.9);
+}
+
+.tone-sunset {
+  color: var(--bone);
+  background: linear-gradient(180deg, rgba(36, 17, 14, 0.34), rgba(36, 17, 14, 0.06));
+}
+.tone-sunset .big-type,
+.tone-sunset .lead-copy {
+  text-shadow: 0 3px 24px rgba(22, 9, 4, 0.78);
+}
+
+/* ==========================================================================
+   Full-Bleed Edge-to-Edge Film Stages (Carved by Organic Dune Ridges)
+   ========================================================================== */
+.film-stage {
+  position: relative;
   width: 100%;
-}
-.modal-stage video {
-  width: 100%; height: 100%;
-  display: block;
+  height: 92svh;
+  min-height: 540px;
+  max-height: 1080px;
+  color: var(--bone);
+  overflow: hidden;
 }
 
-/* ---- Reduced Motion ---- */
+/* Organic dune-crest masking lets live WebGL sand & sky peek around curved ridges */
+.ridge-both {
+  -webkit-mask-image: var(--ridge-both);
+  mask-image: var(--ridge-both);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.ridge-top {
+  -webkit-mask-image: var(--ridge-top);
+  mask-image: var(--ridge-top);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.ridge-bottom {
+  -webkit-mask-image: var(--ridge-bottom);
+  mask-image: var(--ridge-bottom);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.stage-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  padding: clamp(28px, 5vw, 56px) var(--pad-x);
+  pointer-events: none;
+}
+.overlay-top {
+  top: 0;
+  padding-top: clamp(46px, 7vh, 76px);
+  padding-bottom: 72px;
+  background: linear-gradient(180deg, rgba(16, 10, 6, 0.72) 0%, rgba(16, 10, 6, 0.34) 55%, rgba(16, 10, 6, 0) 100%);
+}
+.overlay-bottom {
+  bottom: 0;
+  padding-top: 90px;
+  padding-bottom: clamp(44px, 7vh, 72px);
+  background: linear-gradient(180deg, rgba(16, 10, 6, 0) 0%, rgba(16, 10, 6, 0.42) 48%, rgba(16, 10, 6, 0.78) 100%);
+}
+
+.overlay-row {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
+.beat-title {
+  margin: 0 0 6px;
+  font-family: 'Glamis', 'Barlow', sans-serif;
+  font-size: clamp(2rem, 6.2vw, 4.1rem);
+  line-height: 0.94;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--bone);
+  text-shadow: 0 3px 16px rgba(10, 6, 4, 0.75);
+}
+
+.stage-caption {
+  margin: 0;
+  max-width: 50ch;
+  font-size: clamp(0.96rem, 2.2vw, 1.15rem);
+  color: rgba(248, 236, 214, 0.94);
+  text-shadow: 0 2px 12px rgba(10, 6, 4, 0.85);
+}
+
+/* Segmented switch (Sand Car / Dirt Bike, Storm Wall / Headlights In) */
+.seg-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(18, 11, 7, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.seg-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(248, 236, 214, 0.78);
+  padding: 9px 16px;
+  font-weight: 700;
+  font-size: 0.84rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  transition: background-color 180ms, color 180ms;
+}
+.seg-btn.on {
+  background: var(--flag);
+  color: var(--bone);
+}
+html.no-js .seg-switch { display: none; }
+
+/* HUD switcher layers */
+.hud-pic, .hud-vid {
+  opacity: 0;
+  transition: opacity 360ms ease;
+  pointer-events: none;
+}
+.hud-pic.active { opacity: 1; }
+.hud-vid.active.ready { opacity: 1; }
+
+/* ==========================================================================
+   3. FULL-BLEED SWIPEABLE MACHINE DECK
+   ========================================================================== */
+.machine-deck {
+  position: relative;
+  width: 100%;
+  height: 94svh;
+  min-height: 580px;
+  max-height: 1060px;
+  color: var(--bone);
+  overflow: hidden;
+  outline: none;
+  touch-action: pan-y;
+}
+.machine-slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.machine-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.03);
+  transition: opacity 420ms var(--ease), transform 520ms var(--ease);
+}
+.machine-slide.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+  z-index: 2;
+}
+
+html.js .machine-slide .machine-info { display: none; }
+.machine-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  z-index: 5;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--pad-x);
+  pointer-events: none;
+}
+.machine-live-info h3,
+.machine-info h3 {
+  margin: 0 0 4px;
+  font-family: 'Glamis', 'Barlow', sans-serif;
+  font-size: clamp(2.2rem, 8.2vw, 5.2rem);
+  line-height: 0.92;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--bone);
+  text-shadow: 0 4px 24px rgba(15, 8, 4, 0.78);
+}
+.machine-live-info p,
+.machine-info p {
+  margin: 0 0 6px;
+  max-width: 46ch;
+  font-size: clamp(0.95rem, 2.2vw, 1.18rem);
+  color: var(--bone);
+  text-shadow: 0 2px 14px rgba(15, 8, 4, 0.85);
+}
+
+.machine-chrome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 72px var(--pad-x) clamp(38px, 6vh, 56px);
+  background: linear-gradient(180deg, rgba(16, 10, 6, 0) 0%, rgba(16, 10, 6, 0.58) 38%, rgba(16, 10, 6, 0.9) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.machine-chrome > * {
+  max-width: var(--max-w);
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.machine-arrows {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nav-arrow {
+  width: 40px;
+  height: 36px;
+  border: 0;
+  background: rgba(248, 236, 214, 0.16);
+  color: var(--bone);
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  transition: background-color 150ms;
+}
+.nav-arrow:hover { background: var(--flag); }
+.swipe-hint { font-size: 1.15rem; }
+
+.machine-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.machine-tabs::-webkit-scrollbar { display: none; }
+
+.m-tab {
+  flex: none;
+  border: 0;
+  background: rgba(248, 236, 214, 0.14);
+  color: rgba(248, 236, 214, 0.86);
+  padding: 8px 14px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  transition: background-color 160ms, color 160ms;
+}
+.m-tab.on {
+  background: var(--flag);
+  color: var(--bone);
+}
+
+.garage-foot {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  color: rgba(248, 236, 214, 0.78);
+}
+
+/* No-JS fallback: stack all machines cleanly so every vehicle is visible & readable */
+html.no-js .machine-deck { height: auto; max-height: none; }
+html.no-js .machine-slides { display: grid; gap: 18px; }
+html.no-js .machine-slide {
+  position: relative;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  height: 70vh;
+  min-height: 420px;
+}
+html.no-js .machine-info { bottom: 28px; }
+html.no-js .machine-chrome { position: relative; padding-top: 16px; background: var(--earth); }
+html.no-js .machine-arrows,
+html.no-js .machine-tabs,
+html.no-js .machine-live-info { display: none; }
+
+/* ==========================================================================
+   3B. COCKPITS — FULL-SCREEN DRIVER'S-EYE SEAT DECK (ALL 19 VEHICLES)
+   ========================================================================== */
+.cockpit-deck {
+  position: relative;
+  width: 100%;
+  height: 92svh;
+  min-height: 540px;
+  max-height: 1040px;
+  color: var(--bone);
+  overflow: hidden;
+  outline: none;
+  touch-action: pan-y;
+  background: #1a110b;
+}
+.cockpit-stage {
+  position: absolute;
+  inset: 0;
+}
+.cockpit-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 54%;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+}
+.cockpit-img.active { opacity: 1; }
+
+.cockpit-tap {
+  position: absolute;
+  top: 76px;
+  bottom: 180px;
+  width: 44%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 4;
+  padding: 0;
+}
+.cockpit-tap-prev { left: 0; cursor: w-resize; }
+.cockpit-tap-next { right: 0; cursor: e-resize; }
+
+.cockpit-top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: clamp(40px, 6.5vh, 64px) var(--pad-x) 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+.cockpit-counter {
+  font-family: 'Glamis', 'Barlow', sans-serif;
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  letter-spacing: 0.06em;
+  color: var(--sun);
+  background: rgba(18, 11, 7, 0.72);
+  padding: 5px 12px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.cockpit-groups {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(18, 11, 7, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.cp-grp {
+  border: 0;
+  background: transparent;
+  color: rgba(248, 236, 214, 0.8);
+  padding: 6px 11px;
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  transition: background-color 150ms, color 150ms;
+}
+.cp-grp.on { background: var(--flag); color: var(--bone); }
+
+.cockpit-chrome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 68px var(--pad-x) clamp(38px, 6vh, 56px);
+  background: linear-gradient(180deg, rgba(16, 10, 6, 0) 0%, rgba(16, 10, 6, 0.62) 42%, rgba(16, 10, 6, 0.92) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cockpit-chrome > * {
+  max-width: var(--max-w);
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+.cockpit-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+.cockpit-cat {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sun);
+  margin-bottom: 3px;
+}
+.cockpit-live-info h3 {
+  margin: 0 0 4px;
+  font-family: 'Glamis', 'Barlow', sans-serif;
+  font-size: clamp(2rem, 7vw, 4.4rem);
+  line-height: 0.92;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--bone);
+  text-shadow: 0 4px 20px rgba(10, 5, 2, 0.85);
+}
+.cockpit-live-info p {
+  margin: 0;
+  max-width: 48ch;
+  font-size: clamp(0.92rem, 2.1vw, 1.12rem);
+  color: rgba(248, 236, 214, 0.92);
+  text-shadow: 0 2px 12px rgba(10, 5, 2, 0.88);
+}
+.cockpit-arrows {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.cockpit-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.cockpit-tabs::-webkit-scrollbar { display: none; }
+
+.noscript-cockpits {
+  max-width: var(--max-w);
+  margin: 18px auto 0;
+  padding: 0 var(--pad-x);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.noscript-cockpits figure { margin: 0; background: #1a110b; color: var(--bone); }
+.noscript-cockpits img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.noscript-cockpits figcaption { padding: 8px 10px; font-weight: 700; font-size: 0.86rem; text-transform: uppercase; }
+html.no-js .cockpit-deck { display: none; }
+
+/* ==========================================================================
+   4. LIVE INTERACTIVE 3D USGS 3DEP TERRAIN STAGE (7.6 MILES ACROSS)
+   ========================================================================== */
+.terrain-stage {
+  position: relative;
+  min-height: 112svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(64px, 9svh, 96px) var(--pad-x) clamp(28px, 4.5svh, 48px);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.terrain-fallback-img {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  filter: brightness(0.96) saturate(1.06);
+}
+html.no-js .terrain-fallback-img,
+html.no-webgl .terrain-fallback-img { display: block; }
+
+.terrain-head {
+  position: relative;
+  z-index: 3;
+  max-width: var(--max-w);
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+.terrain-head .big-type {
+  color: var(--ink);
+  text-shadow: 0 2px 26px rgba(255, 245, 224, 0.78);
+}
+.terrain-head .lead-copy {
+  color: #211309;
+  text-shadow: 0 1px 16px rgba(255, 242, 214, 0.85);
+}
+
+/* Touch/mouse drag arena right over the naked 3D dunes */
+.terrain-arena {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  min-height: clamp(240px, 42svh, 520px);
+  width: 100%;
+  margin: 14px 0 10px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.terrain-arena.dragging { cursor: grabbing; }
+
+.pins-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 7px;
+  border: 0;
+  background: rgba(24, 15, 9, 0.82);
+  color: var(--bone);
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  box-shadow: 0 6px 18px rgba(15, 8, 4, 0.38);
+  transition: background-color 160ms, transform 160ms var(--ease), opacity 220ms;
+}
+.pin::before {
+  content: "";
+  width: 11px;
+  height: 7px;
+  background: var(--flag);
+  clip-path: polygon(0 0, 100% 10%, 76% 50%, 100% 90%, 0 100%);
+  flex: none;
+}
+.pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 16px;
+  background: var(--bone);
+  transform: translateX(-50%);
+  box-shadow: 0 2px 6px rgba(15, 8, 4, 0.7);
+}
+.pin.on {
+  background: var(--flag);
+  color: var(--bone);
+  z-index: 6;
+  transform: translate(-50%, -100%) scale(1.08);
+}
+.pin.on::before { background: var(--sun); }
+
+/* Bottom HUD glass readout for selected landmark + real USGS cross-section */
+.terrain-hud {
+  position: relative;
+  z-index: 5;
+  max-width: var(--max-w);
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lm-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lm-chips::-webkit-scrollbar { display: none; }
+.lm-chip {
+  flex: none;
+  border: 0;
+  background: rgba(29, 18, 11, 0.74);
+  color: var(--bone);
+  padding: 7px 13px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  transition: background-color 150ms;
+}
+.lm-chip.on { background: var(--flag); }
+
+.lm-readout {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 14px 20px;
+  padding: 14px 18px;
+  background: rgba(22, 13, 8, 0.76);
+  color: var(--bone);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 2px solid var(--amber);
+}
+.lm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.lm-tag { color: var(--sun); }
+.lm-elev { color: var(--amber); }
+.lm-src { color: rgba(248, 236, 214, 0.62); }
+
+.lm-copy h3 {
+  margin: 0 0 3px;
+  font-family: 'Glamis', 'Barlow', sans-serif;
+  font-size: clamp(1.5rem, 4.5vw, 2.3rem);
+  line-height: 0.96;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.lm-copy p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: rgba(248, 236, 214, 0.88);
+  max-width: 52ch;
+}
+
+.lm-thumb-wrap {
+  width: clamp(92px, 24vw, 180px);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  background: #2b1a10;
+}
+.lm-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(22, 13, 8, 0.68);
+  color: rgba(248, 236, 214, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.prof-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+#profile-svg {
+  width: 100%;
+  height: 30px;
+  overflow: visible;
+}
+#profile-fill { fill: rgba(255, 178, 82, 0.24); }
+#profile-line { fill: none; stroke: var(--sun); stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+#profile-dot { fill: var(--flag); stroke: var(--bone); stroke-width: 2; }
+
+.noscript-landmarks {
+  position: relative;
+  z-index: 6;
+  margin: 18px auto 0;
+  max-width: var(--max-w);
+  padding: 16px 20px;
+  background: rgba(22, 13, 8, 0.86);
+  color: var(--bone);
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+html.no-js .terrain-hud { display: none; }
+
+/* ==========================================================================
+   6. SANDSTORM TWO-LAYER STAGE (Wall -> Inside Headlights)
+   ========================================================================== */
+.storm-layer {
+  position: absolute;
+  inset: 0;
+}
+.storm-inside {
+  opacity: var(--storm-in, 0);
+  transition: opacity 280ms ease;
+}
+html.no-js .storm-stage { height: auto; min-height: 0; }
+html.no-js .storm-stage .stage-media { display: grid; grid-template-columns: 1fr; }
+html.no-js .storm-layer { position: relative; height: 65vh; min-height: 380px; opacity: 1; }
+
+/* ==========================================================================
+   7. NIGHT CHAPTER — MEDIC PEEK & SEAMLESS FLOW
+   ========================================================================== */
+.medic-peek {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: clamp(160px, 38vw, 260px);
+  pointer-events: auto;
+}
+.medic-peek img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  box-shadow: 0 10px 26px rgba(4, 6, 14, 0.65);
+}
+.medic-peek figcaption {
+  font-family: 'Caveat', cursive;
+  font-size: 1.05rem;
+  color: var(--sun);
+  text-shadow: 0 1px 8px rgba(4, 6, 14, 0.9);
+}
+
+/* ==========================================================================
+   8. SUNSET SILHOUETTE PLATE + QUIET DUSK CLOSING PANEL
+   ========================================================================== */
+.finale {
+  position: relative;
+  color: var(--bone);
+  margin-top: -28px;
+}
+.finale-plate {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 58svh, 640px);
+  overflow: hidden;
+  -webkit-mask-image: var(--ridge-top);
+  mask-image: var(--ridge-top);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.finale-plate > .stage-media { position: absolute; inset: 0; }
+.finale-plate-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44%;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(22, 14, 9, 0) 0%, rgba(22, 14, 9, 0.65) 62%, #160e09 100%);
+  pointer-events: none;
+}
+.finale-body {
+  position: relative;
+  background:
+    radial-gradient(ellipse 80% 42% at 50% 0%, rgba(164, 72, 26, 0.22) 0%, rgba(22, 14, 9, 0) 70%),
+    #160e09;
+  padding: clamp(28px, 5vh, 52px) var(--pad-x) clamp(56px, 8vh, 92px);
+}
+.finale-inner {
+  position: relative;
+  z-index: 3;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+.studio-mark {
+  width: 116px;
+  height: 116px;
+  border-radius: 22px;
+  border: 2px solid rgba(248, 236, 214, 0.35);
+  box-shadow: 0 14px 36px rgba(12, 6, 2, 0.58);
+}
+.finale-wordmark {
+  width: clamp(210px, 54vw, 380px);
+  filter: drop-shadow(0 8px 24px rgba(16, 8, 4, 0.55));
+}
+.finale-status {
+  margin: 0;
+  font-size: clamp(1rem, 2.4vw, 1.2rem);
+  color: var(--bone);
+  text-shadow: 0 2px 14px rgba(15, 8, 4, 0.85);
+}
+
+/* Upright 9:16 YouTube Shorts picture links (zero embeds, zero cookies) */
+.shorts-block {
+  margin-top: 18px;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.shorts-kicker {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.yt-main-link {
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bone);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.yt-main-link:hover { color: var(--sun); }
+
+.shorts-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 14px;
+}
+.short-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--bone);
+  background: #1a110b;
+  border: 2px solid rgba(248, 236, 214, 0.28);
+  box-shadow: 0 14px 36px rgba(10, 5, 2, 0.55);
+  transition: transform 240ms var(--ease), border-color 200ms;
+}
+.short-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--sun);
+}
+.short-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms var(--ease);
+}
+.short-card:hover img { transform: scale(1.04); }
+.short-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 10, 6, 0.34) 0%, rgba(16, 10, 6, 0) 35%, rgba(16, 10, 6, 0.12) 60%, rgba(16, 10, 6, 0.86) 100%);
+  pointer-events: none;
+}
+.short-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 3px 8px;
+  background: rgba(18, 11, 7, 0.72);
+  color: var(--sun);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}
+.short-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(242, 67, 27, 0.9);
+  color: var(--bone);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(10, 5, 2, 0.5);
+  transition: transform 180ms var(--ease), background-color 180ms;
+}
+.short-play .tri { margin-left: 3px; border-width: 7px 0 7px 12px; }
+.short-card:hover .short-play {
+  transform: translate(-50%, -50%) scale(1.1);
+  background: var(--flag);
+}
+.short-title {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  text-align: left;
+  font-family: 'Glamis', 'Barlow', sans-serif;
+  font-size: clamp(1rem, 3.2vw, 1.25rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(10, 5, 2, 0.9);
+}
+
+/* ==========================================================================
+   Footer (Honest, Compact, Complete Credits)
+   ========================================================================== */
+.site-footer {
+  background: var(--earth);
+  color: rgba(248, 236, 214, 0.78);
+  padding: 36px var(--pad-x) calc(38px + env(safe-area-inset-bottom, 0px));
+  border-top: 3px solid var(--flag);
+}
+.foot-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: grid;
+  gap: 24px;
+}
+.foot-brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.foot-brand img {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  flex: none;
+}
+.foot-brand strong {
+  display: block;
+  color: var(--bone);
+  font-size: 0.96rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.foot-brand p,
+.foot-credits p {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.foot-credits strong { color: var(--bone); }
+.foot-credits a {
+  color: var(--sun);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ==========================================================================
+   On-Page Cinema Trailer Modal
+   ========================================================================== */
+.cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.cinema[hidden] { display: none; }
+.cinema-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 6, 4, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.cinema-box {
+  position: relative;
+  z-index: 2;
+  width: min(1180px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cinema-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--bone);
+}
+.cinema-title {
+  font-family: 'Glamis', 'Barlow', sans-serif;
+  font-size: clamp(1.1rem, 3vw, 1.55rem);
+  letter-spacing: 0.04em;
+}
+.cinema-bar-right { display: flex; align-items: center; gap: 14px; }
+.cinema-yt {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sun);
+  text-decoration: none;
+}
+.cinema-yt:hover { text-decoration: underline; }
+.cinema-close {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: var(--flag);
+  color: var(--bone);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.cinema-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.75);
+}
+.cinema-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   Desktop & Wide Screens (up to 2560px)
+   ========================================================================== */
+@media (min-width: 780px) {
+  .hero-inner {
+    padding-top: 44px;
+    padding-bottom: 64px;
+  }
+  .machine-info { bottom: 148px; }
+  .foot-inner {
+    grid-template-columns: 1fr 1.35fr;
+    align-items: start;
+  }
+  .prof-label { font-size: 0.76rem; }
+  .lm-readout { padding: 18px 24px; }
+}
+
+@media (min-width: 1400px) {
+  :root { --max-w: 1560px; }
+  .film-stage,
+  .machine-deck { height: 92svh; max-height: 1120px; }
+}
+
+@media (min-width: 2100px) {
+  :root { --max-w: 1860px; }
+}
+
+/* Mobile 390px compact polish */
+@media (max-width: 520px) {
+  .cta { width: 100%; }
+  .lm-readout { grid-template-columns: 1fr; }
+  .lm-thumb-wrap { width: 100%; aspect-ratio: 16 / 9; }
+  .prof-label { font-size: 0.62rem; }
+  .whip-rail { right: 5px; }
+  .medic-peek { width: 100%; max-width: 260px; }
+  .cockpit-deck { height: 76svh; min-height: 520px; }
+  .cockpit-img { object-position: 58% 52%; }
+  .cockpit-head-row { flex-direction: column; align-items: flex-start; }
+}
+
+/* ==========================================================================
+   Calm Version for Reduced Motion
+   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
-    transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
+  .stage-media video.loop-vid { display: none !important; }
+  .cue-flag { animation: none; }
 }
