@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>GLAMIS — Open-World Sand Driving</title>
-  <meta name="description" content="Open-world sand driving on the real Imperial Sand Dunes in California. Sand cars, dirt bikes, monster trucks, helicopters, sandstorms, and riding with friends. In development by Jarrett &amp; Eazy-E.">
+  <meta name="description" content="Open-world sand driving on the real Imperial Sand Dunes in California. Sand cars, dirt bikes, monster trucks, helicopters, sandstorms, and riding with friends. In development by Whip Flag Games.">
   <meta name="theme-color" content="#140c08">
   <link rel="canonical" href="https://whip-flag-games.github.io/">
   <meta property="og:url" content="https://whip-flag-games.github.io/">
   <meta property="og:title" content="GLAMIS — Open-World Sand Driving">
-  <meta property="og:description" content="Drive the real Imperial Sand Dunes. Built on 3-meter USGS elevation data by two brothers.">
+  <meta property="og:description" content="Drive the real Imperial Sand Dunes. Built on 3-meter USGS elevation data. In development by Whip Flag Games.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://whip-flag-games.github.io/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -93,13 +93,17 @@
         </div>
 
         <div class="garage" data-garage>
-          <div class="garage-tabs" role="tablist" aria-label="Vehicles in Glamis">
-            <button type="button" role="tab" id="tab-x4" aria-selected="true" aria-controls="panel-x4" data-veh="x4">Stormfang X4</button>
-            <button type="button" role="tab" id="tab-ironfang" aria-selected="false" aria-controls="panel-ironfang" data-veh="ironfang">Ironfang ST</button>
-            <button type="button" role="tab" id="tab-bike" aria-selected="false" aria-controls="panel-bike" data-veh="bike">Ripfang 450</button>
-            <button type="button" role="tab" id="tab-monster" aria-selected="false" aria-controls="panel-monster" data-veh="monster">Monster Truck</button>
-            <button type="button" role="tab" id="tab-utv" aria-selected="false" aria-controls="panel-utv" data-veh="utv">Slipface UTV</button>
-            <button type="button" role="tab" id="tab-service" aria-selected="false" aria-controls="panel-service" data-veh="service">Police &amp; Helicopters</button>
+          <div class="garage-tabs-wrap" data-tabs-wrap>
+            <div class="garage-tabs" role="tablist" aria-label="Vehicles in Glamis">
+              <button type="button" role="tab" id="tab-x4" aria-selected="true" aria-controls="panel-x4" data-veh="x4">Stormfang X4</button>
+              <button type="button" role="tab" id="tab-ironfang" aria-selected="false" aria-controls="panel-ironfang" data-veh="ironfang">Ironfang ST</button>
+              <button type="button" role="tab" id="tab-bike" aria-selected="false" aria-controls="panel-bike" data-veh="bike">Ripfang 450</button>
+              <button type="button" role="tab" id="tab-monster" aria-selected="false" aria-controls="panel-monster" data-veh="monster">Monster Truck</button>
+              <button type="button" role="tab" id="tab-utv" aria-selected="false" aria-controls="panel-utv" data-veh="utv">Slipface UTV</button>
+              <button type="button" role="tab" id="tab-service" aria-selected="false" aria-controls="panel-service" data-veh="service">Police &amp; Helicopters</button>
+            </div>
+            <button type="button" class="tabs-arrow tabs-prev" data-tabs-dir="-1" aria-label="Scroll vehicles left" hidden>&#8249;</button>
+            <button type="button" class="tabs-arrow tabs-next" data-tabs-dir="1" aria-label="More vehicles" hidden>&#8250;</button>
           </div>
 
           <div class="garage-stage">
@@ -206,28 +210,28 @@
 
         <div class="map-layout">
           <div class="map-board" data-map>
-            <img src="./img/map-glamis.jpg" width="1440" height="1593" loading="lazy" alt="Topographic relief map of Glamis showing Highway 78, Olds Hill, Competition Hill, Brawley Slide, Gecko Road camps, and China Wall">
-            <!-- Exact proportional positions matching map-glamis.jpg -->
-            <button type="button" class="pin is-active" style="--px:39%;--py:42.2%" data-pin="olds" aria-pressed="true">
+            <img src="./img/map-glamis.jpg" width="1440" height="1440" loading="lazy" alt="Topographic relief map of Glamis showing Highway 78, Olds Hill, Competition Hill, Brawley Slide, Gecko Road camps, and China Wall">
+            <!-- Exact proportional positions matching cropped 1440x1440 map-glamis.jpg -->
+            <button type="button" class="pin is-active" style="--px:39%;--py:36.7%" data-pin="olds" aria-pressed="true">
               <span class="pin-dot"></span><span class="pin-label">Olds Hill</span>
             </button>
-            <button type="button" class="pin pin-left" style="--px:87.5%;--py:86.7%" data-pin="china" aria-pressed="false">
+            <button type="button" class="pin pin-left" style="--px:87.5%;--py:85.4%" data-pin="china" aria-pressed="false">
               <span class="pin-dot"></span><span class="pin-label">China Wall</span>
             </button>
-            <button type="button" class="pin" style="--px:63%;--py:45%" data-pin="drags" aria-pressed="false">
+            <button type="button" class="pin" style="--px:63%;--py:39.7%" data-pin="drags" aria-pressed="false">
               <span class="pin-dot"></span><span class="pin-label">Sand Drags</span>
             </button>
-            <button type="button" class="pin" style="--px:12.6%;--py:68%" data-pin="camps" aria-pressed="false">
+            <button type="button" class="pin" style="--px:12.6%;--py:64.9%" data-pin="camps" aria-pressed="false">
               <span class="pin-dot"></span><span class="pin-label">Gecko Camps</span>
             </button>
-            <button type="button" class="pin" style="--px:18%;--py:89%" data-pin="lake" aria-pressed="false">
+            <button type="button" class="pin" style="--px:18%;--py:87.9%" data-pin="lake" aria-pressed="false">
               <span class="pin-dot"></span><span class="pin-label">Mirasol Lake</span>
             </button>
           </div>
 
           <div class="map-detail" aria-live="polite">
             <div class="map-card is-active" data-pin-panel="olds">
-              <img src="./img/poster-ironfang.jpg" width="1280" height="720" loading="lazy" alt="Orange Ironfang ST throwing a huge sand rooster tail near Olds Hill">
+              <img src="./img/poster-olds.jpg" width="1280" height="720" loading="lazy" alt="Sand cars and a UTV climbing the steep tracked face of Olds Hill at golden hour">
               <div class="map-card-body">
                 <span class="hand">Hill 2 · Heart of Glamis</span>
                 <h3>Olds Hill</h3>
@@ -354,7 +358,7 @@
         </div>
 
         <div class="status-bar">
-          <p class="status-main"><strong>GLAMIS</strong> is currently being made by two brothers — <strong>Jarrett &amp; Eazy-E</strong>.</p>
+          <p class="status-main"><strong>GLAMIS</strong> is in development by <strong>Whip Flag Games</strong>.</p>
           <p class="status-sub">Everything shown on this page is captured directly from the game in progress. No dates, platforms, or pricing are decided yet.</p>
         </div>
       </div>
@@ -368,7 +372,7 @@
         <img src="./img/studio-mark.svg" width="38" height="38" alt="Whip Flag Games">
         <div>
           <p class="studio-name">Whip Flag Games</p>
-          <p class="footer-note">Made by Jarrett &amp; Eazy-E. Independent project, not affiliated with any vehicle manufacturer, land management agency, or local business.</p>
+          <p class="footer-note">Independent project, not affiliated with any vehicle manufacturer, land management agency, or local business.</p>
         </div>
       </div>
 
