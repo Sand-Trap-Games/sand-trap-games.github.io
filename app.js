@@ -1,7 +1,7 @@
 // GLAMIS website — progressive enhancement only. Plain JS, zero dependencies, zero cookies/tracking.
 (() => {
   // YouTube trailer link — paste URL here later when published (one place in the code).
-  const YOUTUBE_URL = '';
+  const YOUTUBE_URL = 'https://youtu.be/p0MOaa6KJLY';
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
