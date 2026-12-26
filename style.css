@@ -1359,7 +1359,7 @@ html.no-js .storm-layer { position: relative; height: 65vh; min-height: 380px; o
 .shorts-block {
   margin-top: 18px;
   width: 100%;
-  max-width: 560px;
+  max-width: 820px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1382,12 +1382,20 @@ html.no-js .storm-layer { position: relative; height: 65vh; min-height: 380px; o
 }
 .yt-main-link:hover { color: var(--sun); }
 
+/* One row, newest first: as many as there are, the rest by swiping */
 .shorts-shelf {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  display: flex;
   gap: 14px;
+  padding: 6px 2px 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(248, 236, 214, 0.35) transparent;
 }
 .short-card {
+  flex: 1 0 clamp(136px, 37vw, 200px);
+  max-width: 264px;
+  scroll-snap-align: start;
   position: relative;
   display: block;
   aspect-ratio: 9 / 16;

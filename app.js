@@ -9,18 +9,13 @@
 (() => {
   'use strict';
 
-  // Single source of truth for external YouTube links
   const YOUTUBE_URL = 'https://youtu.be/p0MOaa6KJLY';
-  const SHORT_SEND_URL = 'https://youtube.com/shorts/nPYUbS-rCUY';
-  const SHORT_NIGHT_URL = 'https://youtube.com/shorts/hR1kJXVYml4';
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const portraitMQ = window.matchMedia('(max-aspect-ratio: 4/5)');
 
   // Sync all YouTube links from constants
   document.querySelectorAll('[data-yt="main"]').forEach(a => { a.href = YOUTUBE_URL; });
-  document.querySelectorAll('[data-yt="short1"]').forEach(a => { a.href = SHORT_SEND_URL; });
-  document.querySelectorAll('[data-yt="short2"]').forEach(a => { a.href = SHORT_NIGHT_URL; });
 
   // =========================================================================
   // 1. Live WebGL USGS 3DEP Terrain Engine
