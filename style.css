@@ -35,7 +35,7 @@
   --storm-bg: #231309;
   --midnight: #080d1a;
   --radius: 6px;
-  --wrap: min(1240px, calc(100vw - 32px));
+  --wrap: min(1240px, calc(100vw - 40px));
   --scroll-p: 0;
 }
 
@@ -96,26 +96,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin-inline: auto;
 }
 
-/* ---- Signature Whip-Flag Scroll Mast ---- */
+/* ---- Signature Whip-Flag Scroll Mast (slim right-edge on phones, full left-margin on wide desktop) ---- */
 .mast {
   position: fixed;
-  left: 14px;
+  right: 3px;
   top: 50%;
   transform: translateY(-50%);
-  height: min(44vh, 320px);
-  width: 34px;
+  height: min(36svh, 240px);
+  width: 15px;
   z-index: 40;
   pointer-events: none;
-  display: none;
-}
-@media (min-width: 1360px) {
-  .mast { display: block; }
 }
 .mast-pole {
   position: absolute;
-  left: 4px; top: 0; bottom: 0;
-  width: 2px;
-  background: rgba(248, 236, 214, 0.22);
+  right: 2px; top: 0; bottom: 0;
+  width: 1.5px;
+  background: rgba(248, 236, 214, 0.24);
 }
 .mast-fill {
   position: absolute;
@@ -128,22 +124,40 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .mast-flag {
   position: absolute;
-  left: 5px; top: 0;
-  width: 24px; height: 14px;
+  right: 3px; top: 0;
+  width: 12px; height: 8px;
   background: var(--flag);
-  clip-path: polygon(0 0, 100% 12%, 78% 50%, 100% 88%, 0 100%);
-  transform: translateY(calc(var(--scroll-p) * (min(44vh, 320px) - 14px)));
+  clip-path: polygon(100% 0, 0 14%, 22% 50%, 0 86%, 100% 100%);
+  transform: translateY(calc(var(--scroll-p) * (min(36svh, 240px) - 8px)));
   will-change: transform;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.65));
 }
 .mast-clock {
-  position: absolute;
-  left: 14px; bottom: -26px;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--bone-dim);
-  white-space: nowrap;
+  display: none;
+}
+@media (min-width: 1360px) {
+  .mast {
+    left: 14px; right: auto;
+    height: min(44vh, 320px);
+    width: 34px;
+  }
+  .mast-pole { left: 4px; right: auto; width: 2px; }
+  .mast-flag {
+    left: 5px; right: auto;
+    width: 24px; height: 14px;
+    clip-path: polygon(0 0, 100% 12%, 78% 50%, 100% 88%, 0 100%);
+    transform: translateY(calc(var(--scroll-p) * (min(44vh, 320px) - 14px)));
+  }
+  .mast-clock {
+    display: block;
+    position: absolute;
+    left: 14px; bottom: -26px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--bone-dim);
+    white-space: nowrap;
+  }
 }
 
 /* ---- 1. HERO (100svh, first-second hold) ---- */
@@ -342,16 +356,52 @@ h3 {
   border-top: 3px solid var(--flag);
 }
 
+.garage-tabs-wrap {
+  position: relative;
+  margin-bottom: 18px;
+}
+.garage-tabs-wrap::after {
+  content: "";
+  position: absolute;
+  right: 0; top: 0; bottom: 14px;
+  width: 58px;
+  background: linear-gradient(90deg, rgba(25, 15, 10, 0), rgba(25, 15, 10, 0.96) 72%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.garage-tabs-wrap.has-more::after { opacity: 1; }
+
 .garage-tabs {
   display: flex;
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
   padding-bottom: 14px;
-  margin-bottom: 18px;
+  padding-right: 44px;
   -webkit-overflow-scrolling: touch;
 }
 .garage-tabs::-webkit-scrollbar { display: none; }
+
+.tabs-arrow {
+  position: absolute;
+  top: 2px;
+  z-index: 4;
+  width: 34px; height: 40px;
+  border: 1px solid rgba(248, 236, 214, 0.32);
+  background: rgba(20, 12, 8, 0.92);
+  color: var(--sun);
+  font-size: 1.55rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.tabs-arrow[hidden] { display: none; }
+.tabs-prev { left: 0; }
+.tabs-next { right: 0; }
+.tabs-arrow:hover { background: var(--flag); color: var(--bone); border-color: var(--flag); }
 
 .garage-tabs button {
   flex: none;

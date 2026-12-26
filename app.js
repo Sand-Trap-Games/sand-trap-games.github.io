@@ -94,6 +94,32 @@
         else if (e.key === 'End') { e.preventDefault(); selectTab(tabs[tabs.length - 1], true); }
       });
     });
+
+    // Horizontal scroll hint (fade + arrows) on narrow phone screens
+    const tabsWrap = garage.querySelector('[data-tabs-wrap]');
+    const tabList = garage.querySelector('.garage-tabs');
+    const prevBtn = tabsWrap?.querySelector('.tabs-prev');
+    const nextBtn = tabsWrap?.querySelector('.tabs-next');
+    if (tabsWrap && tabList && prevBtn && nextBtn) {
+      const syncArrows = () => {
+        const overflow = tabList.scrollWidth - tabList.clientWidth > 6;
+        const canLeft = overflow && tabList.scrollLeft > 8;
+        const canRight = overflow && tabList.scrollLeft < tabList.scrollWidth - tabList.clientWidth - 8;
+        prevBtn.hidden = !canLeft;
+        nextBtn.hidden = !canRight;
+        tabsWrap.classList.toggle('has-more', canRight);
+      };
+      for (const btn of [prevBtn, nextBtn]) {
+        btn.addEventListener('click', () => {
+          const dir = Number(btn.dataset.tabsDir || 1);
+          tabList.scrollBy({ left: dir * Math.max(180, tabList.clientWidth * 0.65), behavior: reducedMotion ? 'auto' : 'smooth' });
+        });
+      }
+      tabList.addEventListener('scroll', syncArrows, { passive: true });
+      window.addEventListener('resize', syncArrows, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncArrows);
+      syncArrows();
+    }
   }
 
   // ---- 3. Interactive Real USGS Map Pins ----
