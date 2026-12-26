@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+<!-- Glamis mark: a whip flag on a dune crest at sunset, on Android's 108 dp icon canvas. Keep the flag and sun inside the middle 66 dp circle. render.js crops and layers it. -->
+<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="#2a1a12"/><stop offset=".68" stop-color="#963a1a"/></linearGradient></defs>
+<g id="sky"><rect width="108" height="108" fill="url(#dusk)"/></g>
+<g id="scene">
+<circle cx="67" cy="68" r="16" fill="#ffd23c"/>
+<path d="M-4 86C16 82 31 73 45 62C58 72 72 76 112 70V112H-4Z" fill="#ff8a2a"/>
+<path d="M45 62C58 72 72 76 112 70V112H70C68 92 36 80 45 62Z" fill="#4a1c0e"/>
+<path d="M-4 86C16 82 31 73 45 62" fill="none" stroke="#fbf3e6" stroke-width="1.8"/>
+<path d="M45 63C45 46 42 35 37 26" fill="none" stroke="#fbf3e6" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M37.5 26L65 30.5L42.5 42Z" fill="#ff4a2b" stroke="#ff4a2b" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+</svg>
