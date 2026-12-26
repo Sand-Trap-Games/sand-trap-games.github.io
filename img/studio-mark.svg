@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#ff8a2a"/><circle cx="296" cy="214" r="172" fill="#ffd23c"/><path d="M112 470C100 330 116 180 196 58" fill="none" stroke="#1d120b" stroke-width="19" stroke-linecap="round"/><path d="M190 66C250 44 292 98 352 82C392 71 424 64 462 70L410 138L446 214C400 206 364 220 332 228C272 242 226 196 146 214C152 160 166 112 190 66Z" fill="#f2431b"/><path d="M0 424C120 424 214 398 304 344C344 320 370 312 396 324C434 342 472 376 512 388V512H0Z" fill="#7a2c12"/><path d="M396 324C368 358 376 424 446 512H512V388C472 376 434 342 396 324Z" fill="#1d120b"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="bowl">
+      <circle cx="256" cy="256" r="222"/>
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#1d120b"/>
+  <g clip-path="url(#bowl)">
+    <circle cx="256" cy="256" r="222" fill="#ffd23c"/>
+    <circle cx="240" cy="272" r="176" fill="#ff8a2a"/>
+    <circle cx="222" cy="290" r="128" fill="#f2431b"/>
+    <circle cx="204" cy="308" r="78" fill="#1d120b"/>
+    <g fill="#1d120b">
+    <polygon points="447.4,173.4 410.3,129.9 391.9,148.6 426.0,188.6"/>
+    <polygon points="403.8,202.7 368.4,164.6 352.4,182.4 384.9,217.4"/>
+    <polygon points="357.5,237.8 324.4,204.4 310.4,220.9 340.9,251.6"/>
+    <polygon points="311.4,275.9 280.8,246.5 268.6,261.7 296.8,288.8"/>
+    <polygon points="388.1,103.8 351.0,60.4 332.6,79.1 366.7,119.1"/>
+    <polygon points="347.1,141.8 311.7,103.8 295.7,121.5 328.3,156.5"/>
+    <polygon points="304.5,184.4 271.4,151.0 257.4,167.6 287.9,198.2"/>
+    <polygon points="262.4,228.9 231.8,199.5 219.5,214.7 247.7,241.7"/>
+    </g>
+  </g>
+</svg>
