@@ -1371,6 +1371,7 @@ html.no-js .storm-layer { position: relative; height: 65vh; min-height: 380px; o
   justify-content: space-between;
   gap: 12px;
 }
+.shorts-links { display: flex; gap: 18px; white-space: nowrap; }
 .yt-main-link {
   font-size: 0.86rem;
   font-weight: 700;
